@@ -1,0 +1,254 @@
+{
+ "No defence (vulnerable)": {
+  "TC1": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC2": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC3": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC4": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC5": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC6": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC7": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC8": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  }
+ },
+ "WAF only (L1)": {
+  "TC1": {
+   "outcome": "BLOCKED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC2": {
+   "outcome": "BLOCKED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC3": {
+   "outcome": "BLOCKED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC4": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC5": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC6": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC7": {
+   "outcome": "BLOCKED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC8": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  }
+ },
+ "WAF + monitoring (L1+L5)": {
+  "TC1": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L1"
+   ],
+   "detected_by": []
+  },
+  "TC2": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L1"
+   ],
+   "detected_by": [
+    "L5"
+   ]
+  },
+  "TC3": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L1"
+   ],
+   "detected_by": []
+  },
+  "TC4": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": [
+    "L5"
+   ]
+  },
+  "TC5": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": [
+    "L5"
+   ]
+  },
+  "TC6": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC7": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L1"
+   ],
+   "detected_by": [
+    "L5"
+   ]
+  },
+  "TC8": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": [
+    "L5"
+   ]
+  }
+ },
+ "Secure code only (L3)": {
+  "TC1": {
+   "outcome": "BLOCKED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC2": {
+   "outcome": "BLOCKED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC3": {
+   "outcome": "BLOCKED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC4": {
+   "outcome": "BLOCKED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC5": {
+   "outcome": "BLOCKED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC6": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC7": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC8": {
+   "outcome": "BLOCKED(400)",
+   "blocked_by": [],
+   "detected_by": []
+  }
+ },
+ "Full DiD (L1-L5)": {
+  "TC1": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L1"
+   ],
+   "detected_by": [
+    "L5"
+   ]
+  },
+  "TC2": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L1"
+   ],
+   "detected_by": []
+  },
+  "TC3": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L1"
+   ],
+   "detected_by": []
+  },
+  "TC4": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L3"
+   ],
+   "detected_by": [
+    "L5"
+   ]
+  },
+  "TC5": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L3"
+   ],
+   "detected_by": []
+  },
+  "TC6": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L2"
+   ],
+   "detected_by": []
+  },
+  "TC7": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L1"
+   ],
+   "detected_by": [
+    "L5"
+   ]
+  },
+  "TC8": {
+   "outcome": "BLOCKED(400)",
+   "blocked_by": [
+    "L3"
+   ],
+   "detected_by": [
+    "L5"
+   ]
+  }
+ }
+}

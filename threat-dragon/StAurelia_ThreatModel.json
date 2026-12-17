@@ -1,0 +1,2791 @@
+{
+  "version": "2.3.0",
+  "summary": {
+    "title": "St Aurelia Patient Portal",
+    "owner": "Tran Nhat Duy",
+    "description": "Threat model of a Python/Flask hospital patient portal protected by a five-layer Defense in Depth design (L1 Perimeter, L2 Presentation, L3 Application, L4 Data, L5 Monitoring). Attacks: A1 SQL injection, A2 OS command injection, A3 stored XSS, A4 IDOR, plus CSRF and brute force.",
+    "id": 0
+  },
+  "detail": {
+    "configuration": {
+      "renderMarkdown": true
+    },
+    "contributors": [
+      {
+        "name": "Tran Nhat Duy"
+      }
+    ],
+    "diagrams": [
+      {
+        "id": 0,
+        "title": "Level-1 DFD: patient portal",
+        "diagramType": "STRIDE",
+        "placeholder": "",
+        "description": "Level-1 data flow diagram with trust boundaries TB1-TB5 and threats T1-T12.",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "version": "2.3.0",
+        "cells": [
+          {
+            "position": {
+              "x": 0,
+              "y": 40
+            },
+            "size": {
+              "width": 230,
+              "height": 700
+            },
+            "attrs": {
+              "label": {
+                "text": "TB1 Internet / browsers (untrusted)"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "id": "7c4e8626-bcfa-4904-8ef4-d7af73ddd497",
+            "zIndex": -1,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "TB1 Internet / browsers (untrusted)",
+              "description": "Everything from a browser is untrusted. Entry point of A1-A4, CSRF and brute force. Flows F1-F4 and F16 cross this boundary.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 290,
+              "y": 40
+            },
+            "size": {
+              "width": 560,
+              "height": 560
+            },
+            "attrs": {
+              "label": {
+                "text": "Hospital web server"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "id": "5aa82dfc-84cd-46e6-a1de-f3607fa8628c",
+            "zIndex": -1,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Hospital web server",
+              "description": "Flask portal process. L1 Perimeter, L2 Presentation, L3 Application and L5 Monitoring controls run here. TB4: notes written by a patient are rendered in a doctor's browser (privilege boundary inside this zone).",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 910,
+              "y": 40
+            },
+            "size": {
+              "width": 300,
+              "height": 330
+            },
+            "attrs": {
+              "label": {
+                "text": "TB2 Database tier"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "id": "e1d478b0-250f-4e97-9153-52f4e296aae5",
+            "zIndex": -1,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "TB2 Database tier",
+              "description": "Where injected SQL becomes data access (A1). Least-privilege read-only connection sits on this boundary (L4).",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 290,
+              "y": 650
+            },
+            "size": {
+              "width": 560,
+              "height": 240
+            },
+            "attrs": {
+              "label": {
+                "text": "TB3 Operating system / file system"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "id": "ec4c8737-0602-4df7-afff-1474b0a0c443",
+            "zIndex": -1,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "TB3 Operating system / file system",
+              "description": "Where an injected shell command becomes code execution (A2). Flows F10, F12, F13 cross it.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 910,
+              "y": 430
+            },
+            "size": {
+              "width": 300,
+              "height": 200
+            },
+            "attrs": {
+              "label": {
+                "text": "TB5 Key store"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "id": "22c0395e-1888-4006-8245-264c12e810b6",
+            "zIndex": -1,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "TB5 Key store",
+              "description": "Keeps the AES-256 key apart from the encrypted data.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 40,
+              "y": 120
+            },
+            "size": {
+              "width": 150,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "E1 Patient"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "431d2cd6-84a0-4901-aeea-2babf113e4d1"
+                },
+                {
+                  "group": "right",
+                  "id": "30f56224-1be2-449e-aad3-32fde9c0562d"
+                },
+                {
+                  "group": "bottom",
+                  "id": "5755dbbe-cd2f-4152-a22d-86259c8e6b00"
+                },
+                {
+                  "group": "left",
+                  "id": "202f8b18-7957-40a9-bf73-9591616210be"
+                }
+              ]
+            },
+            "id": "5727e626-4e50-4237-86b0-fe04b7299f1d",
+            "data": {
+              "name": "E1 Patient",
+              "description": "Logs in from a browser, views own record, adds notes. Attacker foothold for A3 (stored XSS) and A4 (IDOR).",
+              "type": "tm.Actor",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "providesAuthentication": false
+            }
+          },
+          {
+            "position": {
+              "x": 40,
+              "y": 340
+            },
+            "size": {
+              "width": 150,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "E2 Doctor"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 3,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "e6ef9c71-5abc-48f3-ae2e-b49d9c853f5e"
+                },
+                {
+                  "group": "right",
+                  "id": "021e01b5-da98-4c13-85eb-73a992d8574c"
+                },
+                {
+                  "group": "bottom",
+                  "id": "e1d13f39-604b-4336-a239-08cda4c283d4"
+                },
+                {
+                  "group": "left",
+                  "id": "bf8539f6-5a6a-4474-a563-fc79bc1c89d9"
+                }
+              ]
+            },
+            "id": "9dc430ce-4c19-4868-8c08-c3a19b964d4e",
+            "data": {
+              "name": "E2 Doctor",
+              "description": "Searches own patients, reads records and notes, exports lab results. Victim of A3; a phished doctor account is the foothold for A1 and A2.",
+              "type": "tm.Actor",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "providesAuthentication": false
+            }
+          },
+          {
+            "position": {
+              "x": 40,
+              "y": 580
+            },
+            "size": {
+              "width": 150,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "E3 Attacker site\n(evil.example)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 4,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "cfde0a58-7b4f-4bba-b6a3-2005fe24ef70"
+                },
+                {
+                  "group": "right",
+                  "id": "e6d75f5a-5547-49f1-8ed1-ca5db5e9698e"
+                },
+                {
+                  "group": "bottom",
+                  "id": "bdb4de7c-fe48-47a2-8269-801bd6006010"
+                },
+                {
+                  "group": "left",
+                  "id": "dbf226ed-6eff-4994-8727-34fe2085a001"
+                }
+              ]
+            },
+            "id": "cb0c9290-3935-40a8-a530-a1afe80a2b68",
+            "data": {
+              "name": "E3 Attacker site\n(evil.example)",
+              "description": "Third-party page that makes a logged-in browser send forged requests (CSRF, TC6).",
+              "type": "tm.Actor",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "providesAuthentication": false
+            }
+          },
+          {
+            "position": {
+              "x": 360,
+              "y": 250
+            },
+            "size": {
+              "width": 130,
+              "height": 130
+            },
+            "attrs": {
+              "text": {
+                "text": "P1 Portal web app\n(Flask)"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 5,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "26abcd79-fa43-4889-93dc-8219f8ddbc50"
+                },
+                {
+                  "group": "right",
+                  "id": "eaf1a469-07bf-4d58-aada-0058a6b869f5"
+                },
+                {
+                  "group": "bottom",
+                  "id": "8fd4f77f-b0ea-461e-93f2-17ddff58c748"
+                },
+                {
+                  "group": "left",
+                  "id": "bdfd0844-8aba-484e-b26c-0eec85a44985"
+                }
+              ]
+            },
+            "id": "aa21d012-d7c7-4c80-b668-bc846a1bac67",
+            "data": {
+              "name": "P1 Portal web app\n(Flask)",
+              "description": "Login, session handling, routing. Hosts L1/L2/L3/L5 controls.",
+              "type": "tm.Process",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "29856344-cd77-4f2b-b298-1574cef9481a",
+                  "title": "T8 Password brute force",
+                  "type": "Spoofing",
+                  "severity": "High",
+                  "status": "Mitigated",
+                  "description": "An attacker guesses doctor passwords against the login form (TC7). Risk: High.",
+                  "mitigation": "L1 failed-login limit (lockout after 5, HTTP 429); L4 scrypt password hashes; L5 alert on repeated failures.",
+                  "modelType": "STRIDE"
+                },
+                {
+                  "id": "0f9b96f3-2945-496b-8e1e-2e4b59696135",
+                  "title": "T11 Request flooding",
+                  "type": "Denial of service",
+                  "severity": "High",
+                  "status": "Open",
+                  "description": "Request flooding makes the portal unavailable during a clinic. Risk: High.",
+                  "mitigation": "Partly mitigated by L1 global rate limit. Real DoS protection (CDN, upstream filtering) is out of scope.",
+                  "modelType": "STRIDE"
+                }
+              ],
+              "hasOpenThreats": true
+            }
+          },
+          {
+            "position": {
+              "x": 640,
+              "y": 80
+            },
+            "size": {
+              "width": 120,
+              "height": 120
+            },
+            "attrs": {
+              "text": {
+                "text": "P2 Patient search"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 6,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "bb2cde88-32ea-4b40-83c2-bc215f594b30"
+                },
+                {
+                  "group": "right",
+                  "id": "dd49a75a-d5e5-464a-9adc-80856a7eacef"
+                },
+                {
+                  "group": "bottom",
+                  "id": "1b70842d-408e-4b28-9f48-96a2faf505e5"
+                },
+                {
+                  "group": "left",
+                  "id": "adee9c31-9138-4629-8b4f-8f65a072c490"
+                }
+              ]
+            },
+            "id": "9a8d8305-81c8-4f3e-926f-f9547dbf5c5f",
+            "data": {
+              "name": "P2 Patient search",
+              "description": "Builds the SQL query from the search box (A1).",
+              "type": "tm.Process",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "2e8cad65-b898-4ddf-867b-61e8363cc267",
+                  "title": "T1 SQL injection in search box",
+                  "type": "Tampering",
+                  "severity": "High",
+                  "status": "Mitigated",
+                  "description": "SQL in the search term changes the query and returns other doctors' patients (tautology, TC1). Also Information disclosure. Risk: Critical (L=H, I=H).",
+                  "mitigation": "L1 WAF-style filter; L3 allow-list + parameterised query; L5 alert.",
+                  "modelType": "STRIDE"
+                }
+              ],
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 640,
+              "y": 380
+            },
+            "size": {
+              "width": 120,
+              "height": 120
+            },
+            "attrs": {
+              "text": {
+                "text": "P3 Record & notes\nhandler"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 7,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "6ee1218d-951d-49a2-b0a3-707b1c456b61"
+                },
+                {
+                  "group": "right",
+                  "id": "efe18518-f8bb-443e-aa8e-f127c57fa14c"
+                },
+                {
+                  "group": "bottom",
+                  "id": "a391c108-47b0-4a7f-af03-b35327bb3ad2"
+                },
+                {
+                  "group": "left",
+                  "id": "6d118801-c67a-406a-80e4-e6c57d5892ce"
+                }
+              ]
+            },
+            "id": "b696d68b-7901-47c0-80b0-eae05ba8b893",
+            "data": {
+              "name": "P3 Record & notes\nhandler",
+              "description": "Shows a record by id; stores and renders notes (A3, A4).",
+              "type": "tm.Process",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "3159aae4-4263-4b95-85f6-9de1531f097e",
+                  "title": "T5 Stored XSS in patient note",
+                  "type": "Spoofing",
+                  "severity": "High",
+                  "status": "Mitigated",
+                  "description": "A patient stores a script in a note; it runs in the doctor's browser, steals the session cookie and impersonates the doctor (TC4). Also Information disclosure. Risk: High.",
+                  "mitigation": "L3 reject HTML in notes; L2 Jinja2 auto-escaping + Content-Security-Policy; L1 HttpOnly + SameSite cookie; L5 alert.",
+                  "modelType": "STRIDE"
+                },
+                {
+                  "id": "7ee23345-4390-4116-883f-38d1f543ead8",
+                  "title": "T6 IDOR on record id",
+                  "type": "Information disclosure",
+                  "severity": "High",
+                  "status": "Mitigated",
+                  "description": "Changing the record id in the URL shows another patient's diagnosis and Medicare number (TC5). Also Elevation of privilege. Risk: Critical.",
+                  "mitigation": "L3 object-level authorisation check on every request (complete mediation); L5 anomaly alert; L1 rate limit slows enumeration.",
+                  "modelType": "STRIDE"
+                }
+              ],
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 360,
+              "y": 700
+            },
+            "size": {
+              "width": 120,
+              "height": 120
+            },
+            "attrs": {
+              "text": {
+                "text": "P4 Lab export tool\n(OS process)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 8,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "cab622a3-5c50-48a4-9d55-c36dda1d1e10"
+                },
+                {
+                  "group": "right",
+                  "id": "c0576ce8-5558-48e0-9525-ad6701cccbc2"
+                },
+                {
+                  "group": "bottom",
+                  "id": "4d4b9a0b-cc52-4386-af6d-2846cc768e74"
+                },
+                {
+                  "group": "left",
+                  "id": "8bbcf5f4-3c18-43df-841d-f429705fd78c"
+                }
+              ]
+            },
+            "id": "d5c1ce39-59f5-405a-8a0a-4e5109f2ac9d",
+            "data": {
+              "name": "P4 Lab export tool\n(OS process)",
+              "description": "tools/export_labs.py, started by P1 through subprocess (A2).",
+              "type": "tm.Process",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "e5d5523f-fd64-4e46-aeff-4be90bce7983",
+                  "title": "T3 OS command injection via export ref",
+                  "type": "Elevation of privilege",
+                  "severity": "High",
+                  "status": "Mitigated",
+                  "description": "Shell metacharacters in the export reference run arbitrary OS commands as the server account (TC3). Also Tampering. Risk: High.",
+                  "mitigation": "L1 WAF; L3 ref allow-list (P\\d{3}) + subprocess with shell=False + authorisation; L2 CSRF token on the POST; L5 alert.",
+                  "modelType": "STRIDE"
+                }
+              ],
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 960,
+              "y": 160
+            },
+            "size": {
+              "width": 190,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "D1 Portal database\n(SQLite)"
+              },
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 9,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "7540f104-bd19-4466-8a93-355964ef3f0d"
+                },
+                {
+                  "group": "right",
+                  "id": "3a515727-fbeb-4448-b6d9-e02b0cad0b5f"
+                },
+                {
+                  "group": "bottom",
+                  "id": "23b8d264-8670-46af-a781-5d7a5c64b74f"
+                },
+                {
+                  "group": "left",
+                  "id": "41981b2e-e63c-493f-be2b-5c56eca07372"
+                }
+              ]
+            },
+            "id": "643b58b9-0fb8-489e-b458-9fc48ef758af",
+            "data": {
+              "name": "D1 Portal database\n(SQLite)",
+              "description": "users, patients (Medicare no. and diagnosis encrypted), lab_results, notes.",
+              "type": "tm.Store",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "fe32a8b6-957f-4e98-8746-d8cd1106f2e7",
+                  "title": "T2 UNION-based credential dump",
+                  "type": "Information disclosure",
+                  "severity": "High",
+                  "status": "Mitigated",
+                  "description": "UNION SELECT reads the users table, turning a doctor into any user (TC2). Also Elevation of privilege. Risk: Critical.",
+                  "mitigation": "L3 parameterised query; L4 read-only connection + SQLite authorizer; L4 scrypt password hashing.",
+                  "modelType": "STRIDE"
+                },
+                {
+                  "id": "23296372-7d74-4dd9-b5c6-037c6ca99952",
+                  "title": "T9 Stolen database file",
+                  "type": "Information disclosure",
+                  "severity": "High",
+                  "status": "Mitigated",
+                  "description": "A copied database file exposes PHI. Risk: High.",
+                  "mitigation": "L4 AES-256-GCM field encryption of Medicare number and diagnosis.",
+                  "modelType": "STRIDE"
+                }
+              ],
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isEncrypted": true,
+              "isSigned": false,
+              "storesCredentials": true
+            }
+          },
+          {
+            "position": {
+              "x": 500,
+              "y": 480
+            },
+            "size": {
+              "width": 150,
+              "height": 60
+            },
+            "attrs": {
+              "text": {
+                "text": "D2 Security log"
+              },
+              "topLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "c3f735c2-ff62-449c-8fbf-4ea6f8ba1c3b"
+                },
+                {
+                  "group": "right",
+                  "id": "31db8ec4-e348-4fc6-89c2-da30b9dbffe4"
+                },
+                {
+                  "group": "bottom",
+                  "id": "7fab59fe-4cea-4091-bd2e-dd115e4ce742"
+                },
+                {
+                  "group": "left",
+                  "id": "490eee6e-976b-4930-8b4e-18b870e1f575"
+                }
+              ]
+            },
+            "id": "23bb0b2d-0a2e-41f9-ada6-906aa304f0d3",
+            "data": {
+              "name": "D2 Security log",
+              "description": "logs/security_<port>.log, JSON lines (L5).",
+              "type": "tm.Store",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "43910ac9-8a55-432c-8722-52404929530f",
+                  "title": "T10 Log tampering by insider",
+                  "type": "Repudiation",
+                  "severity": "Medium",
+                  "status": "Open",
+                  "description": "An insider edits or deletes log lines to hide activity. Risk: Low.",
+                  "mitigation": "Out of scope; future work: append-only or remote log, hash chain.",
+                  "modelType": "STRIDE"
+                }
+              ],
+              "hasOpenThreats": true,
+              "isALog": true,
+              "isEncrypted": false,
+              "isSigned": false,
+              "storesCredentials": false
+            }
+          },
+          {
+            "position": {
+              "x": 620,
+              "y": 720
+            },
+            "size": {
+              "width": 170,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "D3 Export files"
+              },
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 11,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "3d3ea4f6-f5d3-486c-a979-9473b9e2482e"
+                },
+                {
+                  "group": "right",
+                  "id": "79c904e1-8329-4500-b284-463dbfcb5ee9"
+                },
+                {
+                  "group": "bottom",
+                  "id": "5ec81e0d-371b-4b8f-a6ee-77bb6a3d5220"
+                },
+                {
+                  "group": "left",
+                  "id": "d2babacb-f3ec-4541-972c-2761f844cc82"
+                }
+              ]
+            },
+            "id": "2596f6d7-6871-4773-b774-222fa3c52768",
+            "data": {
+              "name": "D3 Export files",
+              "description": "exports/<ref>_labs.csv",
+              "type": "tm.Store",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "fc3b48b3-d17f-4b67-98bb-a267b5b08bef",
+                  "title": "T4 Path traversal in export ref",
+                  "type": "Tampering",
+                  "severity": "Medium",
+                  "status": "Mitigated",
+                  "description": "Path tricks in the ref write files outside exports/. Risk: Medium.",
+                  "mitigation": "L3 ref allow-list (P\\d{3}); the tool re-validates the ref.",
+                  "modelType": "STRIDE"
+                }
+              ],
+              "hasOpenThreats": false,
+              "isALog": false,
+              "isEncrypted": false,
+              "isSigned": false,
+              "storesCredentials": false
+            }
+          },
+          {
+            "position": {
+              "x": 960,
+              "y": 500
+            },
+            "size": {
+              "width": 190,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "D4 Key file"
+              },
+              "topLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 12,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "0d610bd9-7880-4c82-9385-66eb22e216dd"
+                },
+                {
+                  "group": "right",
+                  "id": "ef762219-2a4b-43e0-98c1-461fcd30a329"
+                },
+                {
+                  "group": "bottom",
+                  "id": "c8f697ae-d794-4d2b-bd69-004d1df3dc1b"
+                },
+                {
+                  "group": "left",
+                  "id": "a0c80cc4-dc76-4d9d-8fea-0bb7597a5300"
+                }
+              ]
+            },
+            "id": "f0aabe41-ee07-4162-8e52-5c24f6c2df24",
+            "data": {
+              "name": "D4 Key file",
+              "description": "AES-256 key for PII (data/pii.key or environment variable).",
+              "type": "tm.Store",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "28b79a9d-adc0-457e-8639-85fc060650a1",
+                  "title": "T12 Key stored on same host",
+                  "type": "Information disclosure",
+                  "severity": "Medium",
+                  "status": "Open",
+                  "description": "The key sits on the same disk as the database. Risk: Medium.",
+                  "mitigation": "Out of scope; production should use a KMS or HSM.",
+                  "modelType": "STRIDE"
+                }
+              ],
+              "hasOpenThreats": true,
+              "isALog": false,
+              "isEncrypted": false,
+              "isSigned": false,
+              "storesCredentials": true
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 13,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F1 credentials, note, record id",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F1 credentials, note, record id",
+              "description": "Username, password, note text, record id in URL.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "b798d8b7-cb3f-4608-8748-a5ceebb29f35",
+            "source": {
+              "cell": "5727e626-4e50-4237-86b0-fe04b7299f1d"
+            },
+            "target": {
+              "cell": "aa21d012-d7c7-4c80-b668-bc846a1bac67"
+            },
+            "vertices": [
+              {
+                "x": 260,
+                "y": 160
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 14,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F2 record page, cookie",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F2 record page, cookie",
+              "description": "Record page (PHI) and session cookie.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "bc4e1053-d003-43d4-bcf1-3a2b1bc36517",
+            "source": {
+              "cell": "aa21d012-d7c7-4c80-b668-bc846a1bac67"
+            },
+            "target": {
+              "cell": "5727e626-4e50-4237-86b0-fe04b7299f1d"
+            },
+            "vertices": [
+              {
+                "x": 300,
+                "y": 230
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 15,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F3 credentials, search, export ref",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F3 credentials, search, export ref",
+              "description": "Credentials, search term, patient ref for export.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "e4ec1a28-d2a9-45c0-9613-2ff70c4ef09e",
+            "source": {
+              "cell": "9dc430ce-4c19-4868-8c08-c3a19b964d4e"
+            },
+            "target": {
+              "cell": "aa21d012-d7c7-4c80-b668-bc846a1bac67"
+            },
+            "vertices": [
+              {
+                "x": 270,
+                "y": 350
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 16,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F4 results, records + notes",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F4 results, records + notes",
+              "description": "Search results, record pages including notes written by patients.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "68d9f0eb-bba6-4b1f-9953-17916226d828",
+            "source": {
+              "cell": "aa21d012-d7c7-4c80-b668-bc846a1bac67"
+            },
+            "target": {
+              "cell": "9dc430ce-4c19-4868-8c08-c3a19b964d4e"
+            },
+            "vertices": [
+              {
+                "x": 290,
+                "y": 420
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 17,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F5 search term",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F5 search term",
+              "description": "Search term and doctor id.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "in-process",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "3d336d9e-8840-409a-aa59-829aba6e64ba",
+            "source": {
+              "cell": "aa21d012-d7c7-4c80-b668-bc846a1bac67"
+            },
+            "target": {
+              "cell": "9a8d8305-81c8-4f3e-926f-f9547dbf5c5f"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 18,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F6 SQL SELECT",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F6 SQL SELECT",
+              "description": "Read-only connection in secure mode.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "SQLite",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "cd465e1e-922f-4b75-82ec-ec7e0a5bef4f",
+            "source": {
+              "cell": "9a8d8305-81c8-4f3e-926f-f9547dbf5c5f"
+            },
+            "target": {
+              "cell": "643b58b9-0fb8-489e-b458-9fc48ef758af"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 19,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F7 patient rows",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F7 patient rows",
+              "description": "Patient directory rows.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "SQLite",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "4655baf4-5c90-4daf-a2cd-79838c7fc106",
+            "source": {
+              "cell": "643b58b9-0fb8-489e-b458-9fc48ef758af"
+            },
+            "target": {
+              "cell": "9a8d8305-81c8-4f3e-926f-f9547dbf5c5f"
+            },
+            "vertices": [
+              {
+                "x": 860,
+                "y": 90
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 20,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F8 record id, note, user",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F8 record id, note, user",
+              "description": "Record id, note body, current user.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "in-process",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "c76ec2d8-1aaa-4cc0-a78e-fb831cf317e0",
+            "source": {
+              "cell": "aa21d012-d7c7-4c80-b668-bc846a1bac67"
+            },
+            "target": {
+              "cell": "b696d68b-7901-47c0-80b0-eae05ba8b893"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 21,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F9 read/insert record & notes",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F9 read/insert record & notes",
+              "description": "Read record, insert note, read notes (ciphertext for PII).",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "SQLite",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "3f9f2ac5-6d94-490b-ad02-9ec44fd37d5d",
+            "source": {
+              "cell": "b696d68b-7901-47c0-80b0-eae05ba8b893"
+            },
+            "target": {
+              "cell": "643b58b9-0fb8-489e-b458-9fc48ef758af"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 22,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F10 command line (ref)",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F10 command line (ref)",
+              "description": "Command line with patient ref.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "subprocess",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "f33f0e38-95ab-4358-85ad-8b9fa0d135ef",
+            "source": {
+              "cell": "aa21d012-d7c7-4c80-b668-bc846a1bac67"
+            },
+            "target": {
+              "cell": "d5c1ce39-59f5-405a-8a0a-4e5109f2ac9d"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 23,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F11 read lab results",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F11 read lab results",
+              "description": "Read-only.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "SQLite",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "23d0c7a4-5b43-4b80-b89d-e4ec189bf3db",
+            "source": {
+              "cell": "d5c1ce39-59f5-405a-8a0a-4e5109f2ac9d"
+            },
+            "target": {
+              "cell": "643b58b9-0fb8-489e-b458-9fc48ef758af"
+            },
+            "vertices": [
+              {
+                "x": 880,
+                "y": 680
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 24,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F12 CSV file",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F12 CSV file",
+              "description": "Write exports/<ref>_labs.csv.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "file write",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "1be03776-4421-4793-9cc0-6f56edeae2ca",
+            "source": {
+              "cell": "d5c1ce39-59f5-405a-8a0a-4e5109f2ac9d"
+            },
+            "target": {
+              "cell": "2596f6d7-6871-4773-b774-222fa3c52768"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 25,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F13 tool output",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F13 tool output",
+              "description": "Tool stdout shown to the doctor.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "pipe",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "eb4b0414-1bb1-4dbc-9e0d-7323964d2017",
+            "source": {
+              "cell": "d5c1ce39-59f5-405a-8a0a-4e5109f2ac9d"
+            },
+            "target": {
+              "cell": "aa21d012-d7c7-4c80-b668-bc846a1bac67"
+            },
+            "vertices": [
+              {
+                "x": 330,
+                "y": 560
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 26,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F14 security events",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F14 security events",
+              "description": "Security events appended as JSON lines.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "file append",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "726326a4-2a5b-44a8-9197-22ff75bd7870",
+            "source": {
+              "cell": "aa21d012-d7c7-4c80-b668-bc846a1bac67"
+            },
+            "target": {
+              "cell": "23bb0b2d-0a2e-41f9-ada6-906aa304f0d3"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 27,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F15 AES key",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F15 AES key",
+              "description": "Key read at start-up.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "file / env",
+              "threats": [],
+              "isTrustBoundary": false
+            },
+            "id": "03318e0a-8c14-4731-ba8d-4031c67a219d",
+            "source": {
+              "cell": "f0aabe41-ee07-4162-8e52-5c24f6c2df24"
+            },
+            "target": {
+              "cell": "aa21d012-d7c7-4c80-b668-bc846a1bac67"
+            },
+            "vertices": [
+              {
+                "x": 700,
+                "y": 560
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 28,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F16 forged POST (via victim browser)",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle"
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": 0.5
+              }
+            ],
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F16 forged POST (via victim browser)",
+              "description": "Forged request sent through a logged-in doctor's browser.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS",
+              "threats": [
+                {
+                  "id": "9e8d5dcb-3638-474f-9497-ff8118a857e3",
+                  "title": "T7 Cross-site request forgery",
+                  "type": "Tampering",
+                  "severity": "Medium",
+                  "status": "Mitigated",
+                  "description": "A third-party page makes a logged-in browser post a note or start an export (TC6). Also Spoofing. Risk: Medium.",
+                  "mitigation": "L2 CSRF token on every POST; L1 SameSite=Strict session cookie.",
+                  "modelType": "STRIDE"
+                }
+              ],
+              "isTrustBoundary": false
+            },
+            "id": "9130520e-02e5-4fa8-be0a-be686573fcd0",
+            "source": {
+              "cell": "cb0c9290-3935-40a8-a530-a1afe80a2b68"
+            },
+            "target": {
+              "cell": "aa21d012-d7c7-4c80-b668-bc846a1bac67"
+            },
+            "vertices": [
+              {
+                "x": 280,
+                "y": 600
+              }
+            ]
+          },
+          {
+            "position": {
+              "x": 910,
+              "y": 790
+            },
+            "size": {
+              "width": 300,
+              "height": 110
+            },
+            "attrs": {
+              "text": {
+                "text": "St Aurelia Patient Portal\nLevel-1 DFD (STRIDE)\nRed = open (out-of-scope) threats"
+              }
+            },
+            "visible": true,
+            "shape": "td-text-block",
+            "zIndex": 29,
+            "id": "acc5c028-e3d0-4d64-ab9c-b516c4b3ec48",
+            "data": {
+              "type": "tm.Text",
+              "name": "St Aurelia Patient Portal\nLevel-1 DFD (STRIDE)\nRed = open (out-of-scope) threats",
+              "hasOpenThreats": false
+            }
+          }
+        ]
+      }
+    ],
+    "diagramTop": 1,
+    "reviewer": "",
+    "threatTop": 12
+  }
+}
