@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Export lab results (CSV)</h1>
+<form method="post" class="card inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input name="patient" placeholder="Patient ref, e.g. P001">
+  <button>Export</button>
+</form>
+{% if output is not none %}<h2>Export tool output</h2><pre>{{ output }}</pre>{% endif %}
+{% endblock %}

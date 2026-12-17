@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Search my patients</h1>
+<form method="get" class="card inline">
+  <input name="q" value="{{ q }}" placeholder="Patient name">
+  <button>Search</button>
+</form>
+{% if error %}<p class="error">Database error: {{ error }}</p>{% endif %}
+<table>
+  <tr><th>Ref</th><th>Name</th><th>Date of birth</th><th>Ward</th></tr>
+  {% for r in rows %}
+    <tr><td>{{ r.ref }}</td><td>{{ r.name }}</td><td>{{ r.dob }}</td><td>{{ r.ward }}</td></tr>
+  {% else %}
+    <tr><td colspan="4">No patients found.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

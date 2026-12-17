@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Welcome, {{ g.user.display_name }}</h1>
+{% if g.user.role == 'doctor' %}
+  <h2>Your patients</h2>
+  <table>
+    <tr><th>Ref</th><th>Name</th><th>Ward</th></tr>
+    {% for p in patients %}
+      <tr><td>{{ p.ref }}</td><td><a href="{{ url_for('record', pid=p.id) }}">{{ p.name }}</a></td><td>{{ p.ward }}</td></tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <p><a href="{{ url_for('record', pid=g.user.patient_id) }}">View my medical record</a></p>
+{% endif %}
+{% endblock %}

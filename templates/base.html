@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>St Aurelia Patient Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="banner {{ 'vuln' if layers.mode == 'vulnerable' else ('partial' if layers.disabled else 'secure') }}">
+    {{ layers.label() }} &middot; teaching demo, localhost only
+  </div>
+  <header>
+    <strong>St Aurelia Hospital &middot; Patient Portal</strong>
+    {% if g.user %}
+      <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        {% if g.user.role == 'doctor' %}
+          <a href="{{ url_for('search') }}">Search patients</a>
+          <a href="{{ url_for('export') }}">Export lab results</a>
+        {% else %}
+          <a href="{{ url_for('record', pid=g.user.patient_id) }}">My record</a>
+        {% endif %}
+        <span class="who">{{ g.user.display_name }} ({{ g.user.role }})</span>
+        <a href="{{ url_for('logout') }}">Log out</a>
+      </nav>
+    {% endif %}
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

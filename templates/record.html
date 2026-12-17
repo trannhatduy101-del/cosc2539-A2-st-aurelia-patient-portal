@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ p.name }} <small>{{ p.ref }}</small></h1>
+<div class="card">
+  <p><b>Date of birth:</b> {{ p.dob }} &middot; <b>Ward:</b> {{ p.ward }}</p>
+  <p><b>Medicare no.:</b> {{ p.medicare_no }}</p>
+  <p><b>Diagnosis:</b> {{ p.diagnosis }}</p>
+</div>
+<h2>Lab results</h2>
+<table>
+  <tr><th>Test</th><th>Value</th><th>Date</th></tr>
+  {% for l in labs %}<tr><td>{{ l.test }}</td><td>{{ l.value }} {{ l.unit }}</td><td>{{ l.taken_on }}</td></tr>{% endfor %}
+</table>
+<h2>Clinical notes</h2>
+{% for n in notes %}
+  {# n.body is escaped by Jinja2 autoescape (L2). In vulnerable mode app.py wraps it in Markup, which skips escaping. #}
+  <div class="note"><div class="meta">{{ n.display_name }} &middot; {{ n.created }}</div>{{ n.body }}</div>
+{% else %}
+  <p>No notes yet.</p>
+{% endfor %}
+<form method="post" action="{{ url_for('add_note', pid=p.id) }}" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Add a note<textarea name="body" rows="3"></textarea></label>
+  <button>Save note</button>
+</form>
+{% endblock %}
