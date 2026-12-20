@@ -68,9 +68,9 @@ L = likelihood, I = impact (H/M/L). Risk = L x I.
 | T5 | F9 then F4 notes | S, I | Stored script runs in the doctor's browser, steals the session cookie and impersonates the doctor | A3 | H | H | High | L3 no-HTML validation, L2 escaping + CSP, L1 HttpOnly cookie, L5 alert |
 | T6 | F1 record URL, P3 | I, E | Changing the record id shows another patient's diagnosis and Medicare number | A4 | H | H | Critical | L3 authorisation check, L5 anomaly alert, L1 rate limit slows enumeration |
 | T7 | F16 | T, S | A third-party page makes a logged-in browser post a note or an export | CSRF | M | M | Medium | L2 CSRF token, L1 SameSite=Strict |
-| T8 | F1/F3 login | S | Password guessing against doctor accounts | Brute force | H | H | High | L1 failed-login limit, L4 scrypt password hashes, L5 alert |
+| T8 | F1/F3 login | S | Password guessing, or a password stolen elsewhere (credential stuffing), used against doctor accounts | Brute force, stolen password | H | H | High | L1 failed-login limit, L3 TOTP second factor, L4 scrypt password hashes, L5 alert |
 | T9 | D1 at rest | I | Stolen database file exposes PHI | - | M | H | High | L4 AES-256-GCM on Medicare no. and diagnosis |
-| T10 | D2 security log | R | An insider edits or deletes log lines to hide activity | - | L | M | Low | Out of scope: future work (append-only / remote log, hash chain) |
+| T10 | D2 security log | R | An insider edits or deletes log lines to hide activity | - | L | M | Low | L5 HMAC hash chain makes edits, deletions and reordering detectable (`tools/verify_log.py`); a remote append-only copy and a key held off the web host are future work |
 | T11 | P1 | D | Request flooding makes the portal unavailable during a clinic | - | M | H | High | Partly L1 global rate limit; real DoS protection out of scope |
 | T12 | D4 key file | I | Key stored on the same disk as the database | - | L | H | Medium | Out of scope: use a KMS / HSM in production |
 
@@ -84,16 +84,16 @@ Matches the code and the ablation results. "Prevent" stops the attack; "limit" r
 | L2 Presentation | Jinja2 escaping, CSP, CSRF token | - | limit (CSRF on POST) | prevent | - |
 | L3 Application | Allowlists, parameterised SQL, `shell=False`, authorisation | prevent | prevent | prevent | prevent |
 | L4 Data | Read-only least-privilege connection, AES-GCM PII, scrypt hashes | prevent (UNION) / limit | limit (tool reads DB read-only) | - | - |
-| L5 Monitoring | Security log, alerts, campaign alert, IDOR anomaly | detect | detect | detect | detect |
+| L5 Monitoring | Hash-chained security log, alerts, campaign alert, IDOR anomaly | detect | detect | detect | detect |
 
 ## 6. Test cases (Table 4)
 
-See `results/test_results.md` after running `python attacks.py`. TC1 to TC5 cover A1 to A4; TC6 (CSRF) and TC7 (brute force) are extra cases that exercise L1 and L2 on their own.
+See `results/test_results.md` after running `python attacks.py`. TC1 to TC5 cover A1 to A4; TC6 (CSRF) and TC7 (brute force) are extra cases that exercise L1 and L2 on their own, TC8 is an SQL injection written to bypass the L1 blocklist, and TC9 signs in with a stolen doctor password to test the L3 second factor.
 
 ## 7. Drawing it in Threat Dragon (v2)
 
 1. New threat model, then add a diagram of type **STRIDE**.
 2. Drag in actors E1 to E3, processes P1 to P4, stores D1 to D4, and connect them with data flows F1 to F16 (label each flow with its data).
 3. Add trust boundary boxes or curves TB1 to TB5 so the flows in section 3 cross them.
-4. Click each element and add threats T1 to T12 (type, description, mitigation, status: Mitigated / Open). Mark T10 and T12 as Open (out of scope).
+4. Click each element and add threats T1 to T12 (type, description, mitigation, status: Mitigated / Open). Mark T10 as Mitigated (partly: hash chain) and T12 as Open (out of scope).
 5. Export the diagram as PNG for Figure 2 and the threat list (Report view, print to PDF) for the appendix.

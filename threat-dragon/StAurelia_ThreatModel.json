@@ -621,12 +621,12 @@
               "threats": [
                 {
                   "id": "29856344-cd77-4f2b-b298-1574cef9481a",
-                  "title": "T8 Password brute force",
+                  "title": "T8 Password brute force and stolen passwords",
                   "type": "Spoofing",
                   "severity": "High",
                   "status": "Mitigated",
-                  "description": "An attacker guesses doctor passwords against the login form (TC7). Risk: High.",
-                  "mitigation": "L1 failed-login limit (lockout after 5, HTTP 429); L4 scrypt password hashes; L5 alert on repeated failures.",
+                  "description": "An attacker guesses doctor passwords (TC7) or signs in with a password leaked from another breach (TC9). Risk: High.",
+                  "mitigation": "L1 failed-login limit (lockout after 5, HTTP 429); L3 TOTP second factor for doctors (RFC 6238); L4 scrypt password hashes; L5 alert on repeated failures and on password-only doctor sessions.",
                   "modelType": "STRIDE"
                 },
                 {
@@ -1303,16 +1303,16 @@
                   "title": "T10 Log tampering by insider",
                   "type": "Repudiation",
                   "severity": "Medium",
-                  "status": "Open",
+                  "status": "Mitigated",
                   "description": "An insider edits or deletes log lines to hide activity. Risk: Low.",
-                  "mitigation": "Out of scope; future work: append-only or remote log, hash chain.",
+                  "mitigation": "L5 HMAC-SHA256 hash chain over every log line: an edited, deleted or reordered line is detected by tools/verify_log.py. Residual: a remote append-only copy and a log key held off the web host are future work.",
                   "modelType": "STRIDE"
                 }
               ],
               "hasOpenThreats": true,
               "isALog": true,
               "isEncrypted": false,
-              "isSigned": false,
+              "isSigned": true,
               "storesCredentials": false
             }
           },

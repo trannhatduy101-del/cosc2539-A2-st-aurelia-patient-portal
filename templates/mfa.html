@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Second factor</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p>Password accepted for <strong>{{ user.display_name }}</strong>. Enter the 6-digit code from your authenticator app.</p>
+  <label>One-time code <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" autofocus></label>
+  <button>Verify</button>
+</form>
+<p class="hint">Demo: run <code>python tools/totp_code.py {{ user.username }}</code> to see the current code (stands in for the doctor's phone).</p>
+{% endblock %}
