@@ -7,5 +7,6 @@
 | TC5 | A4 IDOR | `GET /records/2 as alice (owns /records/1)` | EXPLOITED: Alice read Bob's record (diagnosis visible) | BLOCKED: HTTP 403 | L3 | - |
 | TC6 | Extra: CSRF | `Forged by evil.example (POST, no token)` | EXPLOITED: note saved without a CSRF token | BLOCKED: HTTP 400, note not saved | L2 | - |
 | TC7 | Extra: brute force | `8 wrong passwords for dr_tran` | EXPLOITED: 8 password guesses accepted with no throttling | BLOCKED: locked out after 5 failed guesses (HTTP 429) | L1 | L5 |
+| TC8 | A1 SQLi (WAF bypass) | `x' OR name LIKE '%` | EXPLOITED: listed another doctor's patients despite the WAF | BLOCKED: HTTP 400, no extra rows | L3 | L5 |
 
-Median latency of a normal search request (40 requests): vulnerable 2.8 ms, secure 4.5 ms, overhead +1.7 ms.
+Median latency of a normal search request (40 requests): vulnerable 2.9 ms, secure 4.7 ms, overhead +1.8 ms.

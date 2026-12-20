@@ -1,6 +1,6 @@
 """Fire every attack payload at the vulnerable and the secure portal and print a results table.
 
-    python attacks.py              # starts both servers itself, runs TC1-TC7, stops them
+    python attacks.py              # starts both servers itself, runs TC1-TC8, stops them
     python attacks.py --attach     # use servers you already started on 5001 / 5002
     python attacks.py --ablation   # also re-run with each layer switched off in turn
 
@@ -175,6 +175,15 @@ def tc6_csrf(base):
     return result("BLOCKED", f"HTTP {r.status_code}, note not saved", r.status_code)
 
 
+def tc8_sqli_waf_bypass(base):
+    """Same goal as TC1, but written to slip past the L1 blocklist (no quote-digit pair, no comment)."""
+    s = login(base, "dr_tran", "tran123")
+    r = s.get(base + "/search", params={"q": payload("TC8")})
+    if "Bob Nguyen" in r.text:
+        return result("EXPLOITED", "listed another doctor's patients despite the WAF", r.status_code)
+    return result("BLOCKED", f"HTTP {r.status_code}, no extra rows", r.status_code)
+
+
 def tc7_bruteforce(base):
     s = requests.Session()
     guesses = ["123456", "password", "tran2026", "qwerty", "letmein", "admin", "tran1234", "welcome"]
@@ -200,13 +209,19 @@ TESTS = [
     {"id": "TC5", "attack": "A4 IDOR", "payload": "GET /records/2 as alice (owns /records/1)", "fn": tc5_idor},
     {"id": "TC6", "attack": "Extra: CSRF", "payload": "Forged by evil.example (POST, no token)", "fn": tc6_csrf},
     {"id": "TC7", "attack": "Extra: brute force", "payload": "8 wrong passwords for dr_tran", "fn": tc7_bruteforce},
+    {"id": "TC8", "attack": "A1 SQLi (WAF bypass)", "payload": "x' OR name LIKE '%", "fn": tc8_sqli_waf_bypass},
 ]
+
+
+def payload(test_id):
+    return next(t["payload"] for t in TESTS if t["id"] == test_id)
 
 
 def run_suite(target):
     rows = {}
     target.new_events()  # discard startup noise
-    for t in TESTS:
+    # The brute-force test locks this client out of /login for 60 s, so it always runs last.
+    for t in sorted(TESTS, key=lambda t: t["fn"] is tc7_bruteforce):
         try:
             res = t["fn"](target.base)
         except requests.RequestException as exc:

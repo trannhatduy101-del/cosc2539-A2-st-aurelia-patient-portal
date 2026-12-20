@@ -88,7 +88,7 @@ Matches the code and the ablation results. "Prevent" stops the attack; "limit" r
 
 ## 6. Test cases (Table 4)
 
-See `results/test_results.md` after running `python attacks.py`. TC1 to TC5 cover A1 to A4; TC6 (CSRF) and TC7 (brute force) are extra cases that exercise L1 and L2 on their own.
+See `results/test_results.md` after running `python attacks.py`. TC1 to TC5 cover A1 to A4; TC6 (CSRF) and TC7 (brute force) are extra cases that exercise L1 and L2 on their own, and TC8 is an SQL injection written to bypass the L1 blocklist.
 
 ## 7. Drawing it in Threat Dragon (v2)
 

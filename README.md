@@ -36,7 +36,7 @@ pip install -r requirements.txt
 ## 2. Run everything with one command
 
 ```bash
-python attacks.py              # starts both servers, runs TC1-TC7, prints the table, stops the servers
+python attacks.py              # starts both servers, runs TC1-TC8, prints the table, stops the servers
 python attacks.py --ablation   # same, then re-runs secure mode with layers switched off
 ```
 On Windows you can also double-click `run_attacks.bat`.
@@ -72,6 +72,9 @@ The database is rebuilt every time a server starts, so each demo begins from the
 
 ### Payloads to type in the browser
 
+TC8 (`x' OR name LIKE '%` in the search box) shows a payload that passes the L1 blocklist and is stopped only by L3.
+
+
 | # | Attack | Log in as | Where | Payload | Vulnerable result |
 |---|---|---|---|---|---|
 | A1 | SQL injection | dr_tran | Search patients | `' OR '1'='1' --` | Shows Dr Patel's patients too |
@@ -96,7 +99,7 @@ Every control is wrapped in `if layers.on("Lx")`, so the report can show the vul
 
 ## 5. Results from a test run
 
-Run on 15 Dec 2026 (Linux, Python 3.13). Your numbers for latency will differ slightly.
+Run on 19 Dec 2026 (Linux, Python 3.13). Latency varies between runs and machines (+0.8 to +1.8 ms in our runs).
 
 | Test | Attack | Payload | Vulnerable mode | Secure mode | Blocking layer(s) | Logged by |
 |---|---|---|---|---|---|---|
@@ -107,8 +110,9 @@ Run on 15 Dec 2026 (Linux, Python 3.13). Your numbers for latency will differ sl
 | TC5 | A4 IDOR | `GET /records/2 as alice (owns /records/1)` | EXPLOITED: Alice read Bob's record (diagnosis visible) | BLOCKED: HTTP 403 | L3 | - |
 | TC6 | Extra: CSRF | `Forged by evil.example (POST, no token)` | EXPLOITED: note saved without a CSRF token | BLOCKED: HTTP 400, note not saved | L2 | - |
 | TC7 | Extra: brute force | `8 wrong passwords for dr_tran` | EXPLOITED: 8 password guesses accepted with no throttling | BLOCKED: locked out after 5 failed guesses (HTTP 429) | L1 | L5 |
+| TC8 | A1 SQLi (WAF bypass) | `x' OR name LIKE '%` | EXPLOITED: listed another doctor's patients despite the WAF | BLOCKED: HTTP 400, no extra rows | L3 | L5 |
 
-Median latency of a normal search request (40 requests): vulnerable 1.6 ms, secure 2.4 ms, overhead +0.8 ms.
+Median latency of a normal search request (40 requests): vulnerable 2.9 ms, secure 4.7 ms, overhead +1.8 ms.
 
 Layer ablation (`python attacks.py --ablation`):
 
@@ -121,11 +125,12 @@ Layer ablation (`python attacks.py --ablation`):
 | TC5 A4 IDOR | BLOCKED L3 | BLOCKED L3 | BLOCKED L3 | EXPLOIT (det L5) | BLOCKED L3 | BLOCKED (no log) | EXPLOIT (det L5) |
 | TC6 Extra: CSRF | BLOCKED L2 | BLOCKED L2 | EXPLOIT | BLOCKED L2 | BLOCKED L2 | BLOCKED (no log) | BLOCKED L2 |
 | TC7 Extra: brute force | BLOCKED L1 | EXPLOIT (det L5) | BLOCKED L1 | BLOCKED L1 | BLOCKED L1 | BLOCKED (no log) | EXPLOIT (det L5) |
+| TC8 A1 SQLi (WAF bypass) | BLOCKED L3 | BLOCKED L3 | BLOCKED L3 | EXPLOIT (det L5) | BLOCKED L3 | BLOCKED (no log) | EXPLOIT (det L5) |
 
 BLOCKED Lx = stopped first by layer x; NEUTRAL = stored but rendered harmless; EXPLOIT (det L5) = attack worked but monitoring raised an alert; (no log) = blocked but L5 is off, so nothing records which layer stopped it.
 TC6 with L2 off: a real browser would still refuse to send the Strict SameSite cookie cross-site (L1); this script cannot simulate a browser, so it reports the worst case.
 
-What the ablation shows: with L1 off, L3 still blocks SQLi and command injection; with L3 off, L1 still blocks them and L2 still neutralises XSS; with both L1 and L3 off, L4 still stops the UNION credential dump and L5 still raises alerts for everything else. IDOR depends on one preventive control (the L3 authorisation check), with L5 as the detective back-up, which is worth discussing honestly in Section 5 of the report.
+What the ablation shows: with L1 off, L3 still blocks SQLi and command injection; with L3 off, L1 still blocks them and L2 still neutralises XSS; with both L1 and L3 off, L4 still stops the UNION credential dump and L5 still raises alerts for everything else. IDOR and the WAF-bypass payload (TC8) depend on one preventive control (the L3 authorisation check), with L5 as the detective back-up, which is worth discussing honestly in Section 5 of the report.
 
 ## 6. Suggested 6 to 7 minute demo
 
@@ -136,7 +141,7 @@ Start both servers (`start_servers.bat`) before recording. Keep the secure termi
 | 0:00 to 0:40 | The system and the threat model: DFD from Threat Dragon, the four attacks and where they enter |
 | 0:40 to 2:40 | **Vulnerable (red banner).** A4: log in as alice, change the URL to /records/2. A3: post the script note, log out, log in as dr_tran, open Alice's record, popup with cookie. A1: search with the UNION payload, passwords appear. A2: export with the `whoami` payload. About 30 s each. |
 | 2:40 to 4:00 | **Secure (green banner).** Repeat A4 and A1 in the browser: 403/400 pages, and the yellow and red alerts appearing live in the secure terminal. Open Alice's record to show the escaped text / rejected note. |
-| 4:00 to 5:15 | Run `python attacks.py` (about 15 s). Walk through the table: 7/7 exploited vs 7/7 stopped, the blocking layer and the log line for each. |
+| 4:00 to 5:15 | Run `python attacks.py` (about 15 s). Walk through the table: 8/8 exploited vs 8/8 stopped, the blocking layer and the log line for each. |
 | 5:15 to 6:15 | Show `results/ablation.md`: remove one layer and the attack is still stopped by another. This is the defense-in-depth argument. |
 | 6:15 to 6:45 | Limits: blocklist WAF can be bypassed, IDOR relies on one control, SQLite has no real DB users, key file next to DB is demo-only. |
 
@@ -154,3 +159,7 @@ a2-demo/
   start_servers.bat, run_attacks.bat   Windows shortcuts
 ```
 Generated at run time (safe to delete): `data/` (databases and demo AES key), `logs/`, `exports/`, `results/`.
+
+## 8. Baseline comparison
+
+`python baseline/run_baselines.py . baseline/baseline_results.json` replays TC1-TC8 against five configurations (no defence, WAF only, WAF + monitoring, secure code only, full DiD). Summary in `baseline/baseline_results.md`.
