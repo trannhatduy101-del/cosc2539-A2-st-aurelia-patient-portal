@@ -22,6 +22,7 @@ from markupsafe import Markup
 from werkzeug.security import check_password_hash
 
 import db
+import otp
 from layers import (ALL_LAYERS, CSP, GLOBAL_LIMIT, LOGIN_FAIL_LIMIT, SECURITY_HEADERS, Layers,
                     SecurityMonitor, csrf_token, csrf_valid, waf_check)
 
@@ -49,7 +50,7 @@ def create_app(mode: str, port: int, disabled=()) -> Flask:
     )
     cipher = db.PIICipher(db.load_key()) if layers.on("L4") else None
     db_file = db.init_db(port, hash_passwords=layers.on("L4"), cipher=cipher)
-    monitor = SecurityMonitor(layers.on("L5"), BASE_DIR / "logs" / f"security_{port}.log")
+    monitor = SecurityMonitor(layers.on("L5"), BASE_DIR / "logs" / f"security_{port}.log", db.load_log_key())
 
     # ------------------------------------------------------------- helpers
     def get_db():
@@ -150,13 +151,46 @@ def create_app(mode: str, port: int, disabled=()) -> Flask:
                 ok = bool(user) and user["password"] == pw
             if ok:
                 session.clear()
+                # L3: a password alone is not enough for a doctor account. Park the user
+                # in a half-logged-in state until the one-time code is checked.
+                if layers.on("L3") and user["totp_secret"]:
+                    session["mfa_uid"] = user["id"]
+                    monitor.event("MFA_CHALLENGE", "L3", "info", "password ok, one-time code required", name)
+                    return redirect(url_for("mfa"))
                 session["uid"] = user["id"]
                 monitor.event("LOGIN_OK", "L5", "info", "", name)
+                # L5 works on its own: a privileged session that never passed a second
+                # factor is suspicious even if the L3 check is missing or broken.
+                if layers.on("L5") and user["role"] == "doctor":
+                    monitor.event("PRIVILEGED_LOGIN_WITHOUT_MFA", "L5", "detected", "doctor signed in with password only", name)
                 return redirect(url_for("dashboard"))
             LOGIN_FAIL_LIMIT.hit(ip)
             monitor.event("LOGIN_FAILED", "L5", "detected", "wrong username or password", name)
             error = "Wrong username or password."
         return render_template("login.html", error=error)
+
+    @app.route("/mfa", methods=["GET", "POST"])
+    def mfa():
+        """L3 second factor (TOTP, RFC 6238) for doctor accounts."""
+        uid = session.get("mfa_uid")
+        if not uid:
+            return redirect(url_for("login"))
+        user = get_db().execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+        error = None
+        if request.method == "POST":
+            ip = request.remote_addr
+            if layers.on("L1") and LOGIN_FAIL_LIMIT.exceeded(ip):
+                monitor.event("BRUTE_FORCE", "L1", "blocked", "too many failed codes", user["username"])
+                abort(429, description="Too many failed attempts. Try again in a minute (L1).")
+            if otp.verify(user["totp_secret"], request.form.get("code", "")):
+                session.clear()
+                session["uid"] = uid
+                monitor.event("LOGIN_OK", "L5", "info", "password + one-time code", user["username"])
+                return redirect(url_for("dashboard"))
+            LOGIN_FAIL_LIMIT.hit(ip)  # wrong codes count towards the same lockout as wrong passwords
+            monitor.event("MFA_FAILED", "L3", "blocked", "wrong one-time code", user["username"])
+            error = "Wrong code. Use the 6-digit code from your authenticator app."
+        return render_template("mfa.html", error=error, user=user)
 
     @app.route("/logout")
     def logout():

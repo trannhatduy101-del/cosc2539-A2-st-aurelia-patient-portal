@@ -22,7 +22,8 @@ CREATE TABLE users (
     password     TEXT NOT NULL,          -- plaintext (vulnerable) or scrypt hash (L4)
     role         TEXT NOT NULL CHECK (role IN ('doctor', 'patient')),
     display_name TEXT NOT NULL,
-    patient_id   INTEGER                 -- set for patient accounts only
+    patient_id   INTEGER,                -- set for patient accounts only
+    totp_secret  TEXT                    -- base32 TOTP secret, doctors only (L3 second factor)
 );
 CREATE TABLE patients (
     id          INTEGER PRIMARY KEY,
@@ -73,6 +74,13 @@ LABS = [
     (3, "HbA1c", "7.9", "%", "2026-11-20"),
     (4, "Viral load", "<20", "copies/mL", "2026-11-15"),
 ]
+# Demo TOTP secrets for the doctor accounts. A real portal generates one per user at
+# enrolment and shows it once as a QR code; these are fixed so the attack script and
+# tools/totp_code.py can produce the same codes as the doctor's phone would.
+TOTP_SECRETS = {
+    "dr_tran": "OJJGJ5K7KYEQ5QLAKY4MPTKMLDPLJANH",
+    "dr_patel": "YXQ3MUE66RQZR5PA5ZHCZBXLS7R5TOWU",
+}
 NOTES = [
     (1, 1, "Patient reports mild headaches. Review BP medication in 4 weeks."),
     (2, 2, "Cycle 3 of ABVD completed. Tolerating well."),
@@ -119,6 +127,22 @@ def load_key() -> bytes:
     return base64.b64decode(key_file.read_bytes())
 
 
+def load_log_key() -> bytes:
+    """Key for the L5 log hash chain (HMAC-SHA256), kept apart from the PII key.
+
+    Same caveat as load_key(): in production it would live in a KMS or on the
+    log server, so that an attacker on the web host cannot re-sign edited lines.
+    """
+    env = os.environ.get("PORTAL_LOG_KEY")
+    if env:
+        return base64.b64decode(env)
+    DATA_DIR.mkdir(exist_ok=True)
+    key_file = DATA_DIR / "log.key"
+    if not key_file.exists():
+        key_file.write_bytes(base64.b64encode(os.urandom(32)))
+    return base64.b64decode(key_file.read_bytes())
+
+
 def db_path(port: int) -> Path:
     return DATA_DIR / f"portal_{port}.db"
 
@@ -133,8 +157,8 @@ def init_db(port: int, hash_passwords: bool, cipher: "PIICipher | None") -> Path
     conn.executescript(SCHEMA)
     for uid, username, pw, role, display, pid in USERS:
         stored = generate_password_hash(pw) if hash_passwords else pw
-        conn.execute("INSERT INTO users VALUES (?,?,?,?,?,?)",
-                     (uid, username, stored, role, display, pid))
+        conn.execute("INSERT INTO users VALUES (?,?,?,?,?,?,?)",
+                     (uid, username, stored, role, display, pid, TOTP_SECRETS.get(username)))
     for pid, ref, name, dob, ward, doc, medicare, diag in PATIENTS:
         if cipher:
             medicare = cipher.encrypt(medicare, aad=str(pid))

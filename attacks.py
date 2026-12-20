@@ -1,6 +1,6 @@
 """Fire every attack payload at the vulnerable and the secure portal and print a results table.
 
-    python attacks.py              # starts both servers itself, runs TC1-TC8, stops them
+    python attacks.py              # starts both servers itself, runs TC1-TC9, stops them
     python attacks.py --attach     # use servers you already started on 5001 / 5002
     python attacks.py --ablation   # also re-run with each layer switched off in turn
 
@@ -21,6 +21,10 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import requests
+
+import db
+import otp
+from layers import verify_chain
 
 BASE_DIR = Path(__file__).resolve().parent
 RESULTS = BASE_DIR / "results"
@@ -93,7 +97,10 @@ def login(base, user, pw):
     data = {"username": user, "password": pw}
     if tok:
         data["csrf_token"] = tok
-    s.post(base + "/login", data=data)
+    r = s.post(base + "/login", data=data)
+    if urlparse(r.url).path == "/mfa":
+        # The legitimate doctor has the phone, so the harness answers the second factor.
+        post_form(s, base + "/mfa", base + "/mfa", {"code": otp.totp(db.TOTP_SECRETS[user])})
     return s
 
 
@@ -184,6 +191,23 @@ def tc8_sqli_waf_bypass(base):
     return result("BLOCKED", f"HTTP {r.status_code}, no extra rows", r.status_code)
 
 
+def tc9_stolen_password(base):
+    """Credential stuffing: the attacker has dr_tran's real password (leaked elsewhere) but not the phone."""
+    s = requests.Session()
+    tok = token_from(s.get(base + "/login").text)
+    data = {"username": "dr_tran", "password": "tran123"}
+    if tok:
+        data["csrf_token"] = tok
+    r = s.post(base + "/login", data=data)
+    if urlparse(r.url).path == "/mfa":
+        post_form(s, base + "/mfa", base + "/mfa", {"code": "000000"})  # a guess
+    r = s.get(base + "/dashboard")
+    if "Chloe Martin" in r.text:
+        return result("EXPLOITED", "signed in as Dr Tran with the password alone", r.status_code)
+    return result("BLOCKED", "password accepted, but the one-time code was required and the guess failed",
+                  r.status_code)
+
+
 def tc7_bruteforce(base):
     s = requests.Session()
     guesses = ["123456", "password", "tran2026", "qwerty", "letmein", "admin", "tran1234", "welcome"]
@@ -210,6 +234,8 @@ TESTS = [
     {"id": "TC6", "attack": "Extra: CSRF", "payload": "Forged by evil.example (POST, no token)", "fn": tc6_csrf},
     {"id": "TC7", "attack": "Extra: brute force", "payload": "8 wrong passwords for dr_tran", "fn": tc7_bruteforce},
     {"id": "TC8", "attack": "A1 SQLi (WAF bypass)", "payload": "x' OR name LIKE '%", "fn": tc8_sqli_waf_bypass},
+    {"id": "TC9", "attack": "Extra: stolen password", "payload": "dr_tran / tran123 (leaked), no phone",
+     "fn": tc9_stolen_password},
 ]
 
 
@@ -235,6 +261,21 @@ def run_suite(target):
             next((e for e in events if e["action"] in ("detected", "alert")), None)
         rows[t["id"]] = res
     return rows
+
+
+def log_integrity(target):
+    """Verify the secure server's hash-chained log, then show that editing one line is detected."""
+    if not target.logfile.exists() or not target.logfile.stat().st_size:
+        return None
+    key = db.load_log_key()
+    lines = target.logfile.read_text(encoding="utf-8").splitlines()
+    ok, n, msg = verify_chain(key, lines)
+    idx = next((i for i, l in enumerate(lines) if '"action": "blocked"' in l), 0)
+    rec = json.loads(lines[idx])
+    rec["user"] = "someone_else"
+    tampered = lines[:idx] + [json.dumps(rec, ensure_ascii=False)] + lines[idx + 1:]
+    t_ok, _, t_msg = verify_chain(key, tampered)
+    return {"ok": ok, "msg": msg, "tamper_detected": not t_ok, "tamper_msg": t_msg}
 
 
 def benchmark(target, n=40):
@@ -285,7 +326,7 @@ def print_table(vuln, sec):
                   f"user={e['user']} detail={short(e['detail'], 70)!r}{RESET}")
 
 
-def write_results(vuln, sec, bench):
+def write_results(vuln, sec, bench, integrity=None):
     RESULTS.mkdir(exist_ok=True)
     with (RESULTS / "test_results.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
@@ -306,6 +347,10 @@ def write_results(vuln, sec, bench):
     if bench:
         md += ["", f"Median latency of a normal search request (40 requests): vulnerable "
                    f"{bench[0]:.1f} ms, secure {bench[1]:.1f} ms, overhead {bench[1] - bench[0]:+.1f} ms."]
+    if integrity:
+        md += ["", f"Security log integrity (L5 hash chain): {integrity['msg']}. After changing the user "
+                   f"name on one blocked event: {'detected' if integrity['tamper_detected'] else 'NOT detected'} "
+                   f"({integrity['tamper_msg']})."]
     (RESULTS / "test_results.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
 
@@ -381,7 +426,13 @@ def main():
         if bench:
             print(f"Median search latency: vulnerable {bench[0]:.1f} ms, secure {bench[1]:.1f} ms "
                   f"(overhead {bench[1] - bench[0]:+.1f} ms).")
-        write_results(v_rows, s_rows, bench)
+        integrity = log_integrity(sec)
+        if integrity:
+            c = GREEN if integrity["ok"] and integrity["tamper_detected"] else RED
+            print(f"Security log integrity (L5): {c}{integrity['msg']}; edited line "
+                  f"{'detected' if integrity['tamper_detected'] else 'NOT detected'}{RESET} "
+                  f"{GREY}({integrity['tamper_msg']}){RESET}")
+        write_results(v_rows, s_rows, bench, integrity)
         print(f"{GREY}Saved results/test_results.md and results/test_results.csv{RESET}")
     finally:
         for tgt in started:
