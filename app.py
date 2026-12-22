@@ -96,7 +96,7 @@ def create_app(mode: str, port: int, disabled=()) -> Flask:
         return patient["doctor_id"] == g.user["id"]
 
     def safe_next(target: str, who: str) -> str:
-        """A9 open redirect. Return where to send the user after login."""
+        """P2 open redirect. Return where to send the user after login."""
         if not target:
             return url_for("dashboard")
         absolute = bool(urlparse(target).netloc) or target.startswith(("//", "\\")) or "://" in target
@@ -174,7 +174,7 @@ def create_app(mode: str, port: int, disabled=()) -> Flask:
             else:
                 ok = bool(user) and user["password"] == pw
                 if user is None and layers.on("L3") and layers.on("L4"):
-                    check_password_hash(dummy_hash, pw)  # L3: same work for unknown users (A10 timing)
+                    check_password_hash(dummy_hash, pw)  # L3: same work for unknown users (A8 timing)
             if ok:
                 session.clear()
                 session["next"] = request.form.get("next", "")
@@ -198,7 +198,7 @@ def create_app(mode: str, port: int, disabled=()) -> Flask:
             if layers.on("L3"):
                 error = "Wrong username or password."  # L3: one message, so it does not reveal which part was wrong
             else:
-                # VULNERABLE (A10): the message tells an attacker which usernames exist.
+                # VULNERABLE (A8): the message tells an attacker which usernames exist.
                 error = "No account with that username." if user is None else "Wrong password."
         return render_template("login.html", error=error, next=request.values.get("next", ""))
 

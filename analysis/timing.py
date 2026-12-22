@@ -1,4 +1,4 @@
-"""Username enumeration through response time (A10, CWE-208).
+"""Username enumeration through response time (A8, CWE-208).
 
     python analysis/timing.py               # about 30 seconds
 

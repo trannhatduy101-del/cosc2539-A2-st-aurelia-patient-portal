@@ -74,26 +74,26 @@ L = likelihood, I = impact (H/M/L). Risk = L x I.
 | T11 | P1 | D | Request flooding makes the portal unavailable during a clinic | - | M | H | High | Partly L1 global rate limit; real DoS protection out of scope |
 | T12 | D4 key file | I | Key stored on the same disk as the database | - | L | H | Medium | Out of scope: use a KMS / HSM in production |
 | T13 | F3 download name, D3/D4 | I | `../` in the export file name reads files outside `exports/`, including the AES key (defeats T9's encryption) | A7 path traversal | M | H | High | L1 WAF `../` rule, L3 file-name allowlist + ownership + stay-inside check, L5 alert |
-| T14 | F1 profile form, D1 users | E | Extra form field `role=doctor` is written to the user row (mass assignment), so a patient becomes a doctor | A8 mass assignment | M | H | High | L3 field allowlist, L5 privilege-escalation alert |
-| T15 | F2 login redirect | S | `next=` sends a user who just logged in to a look-alike site (phishing that starts on the real portal) | A9 open redirect | M | M | Medium | L3 same-site paths only, L5 alert |
-| T16 | F1/F3 login response | I | Different error messages, or different response time, reveal which usernames exist | A10 username enumeration | H | L | Medium | L3 one message + dummy hash for unknown users, L1 login rate limit, L5 alert |
-| T17 | F2/F4 page delivery | T, S | evil.example loads a record page in an invisible iframe under a fake button | A11 clickjacking | L | M | Low | L1 X-Frame-Options: DENY, L2 CSP frame-ancestors 'none' |
+| T14 | F1 profile form, D1 users | E | Extra form field `role=doctor` is written to the user row (mass assignment), so a patient becomes a doctor | P1 mass assignment | M | H | High | L3 field allowlist, L5 privilege-escalation alert |
+| T15 | F2 login redirect | S | `next=` sends a user who just logged in to a look-alike site (phishing that starts on the real portal) | P2 open redirect | M | M | Medium | L3 same-site paths only, L5 alert |
+| T16 | F1/F3 login response | I | Different error messages, or different response time, reveal which usernames exist | A8 username enumeration | H | L | Medium | L3 one message + dummy hash for unknown users, L1 login rate limit, L5 alert |
+| T17 | F2/F4 page delivery | T, S | evil.example loads a record page in an invisible iframe under a fake button | P3 clickjacking | L | M | Low | L1 X-Frame-Options: DENY, L2 CSP frame-ancestors 'none' |
 
 ## 5. Control-to-attack coverage (Table 3)
 
 Matches the code and the ablation results. "Prevent" stops the attack; "limit" reduces the damage; "detect" logs or alerts.
 
-| Layer | Control | A1 SQLi | A2 Cmd inj. | A3 Stored XSS | A4 IDOR | A7 Path trav. | A8 Mass assign. | A9 Open redir. | A10 User enum. | A11 Clickjack |
+| Layer | Control | A1 SQLi | A2 Cmd inj. | A3 Stored XSS | A4 IDOR | A7 Path trav. | A8 User enum. | P1 Mass assign. | P2 Open redir. | P3 Clickjack |
 |---|---|---|---|---|---|---|---|---|---|---|
-| L1 Perimeter | WAF-style blocklist, rate limits, headers, HttpOnly + SameSite cookie | prevent | prevent | limit (HttpOnly) | limit (rate limit) | prevent | - | - | limit (rate limit) | prevent |
-| L2 Presentation | Jinja2 escaping, CSP, CSRF token | - | limit (CSRF on POST) | prevent | - | - | limit (CSRF) | - | - | prevent |
+| L1 Perimeter | WAF-style blocklist, rate limits, headers, HttpOnly + SameSite cookie | prevent | prevent | limit (HttpOnly) | limit (rate limit) | prevent | limit (rate limit) | - | - | prevent |
+| L2 Presentation | Jinja2 escaping, CSP, CSRF token | - | limit (CSRF on POST) | prevent | - | - | - | limit (CSRF) | - | prevent |
 | L3 Application | Allowlists, parameterised SQL, `shell=False`, authorisation, field allowlist, same-site redirects, uniform login errors | prevent | prevent | prevent | prevent | prevent | prevent | prevent | prevent | - |
-| L4 Data | Read-only least-privilege connection, AES-GCM PII, scrypt hashes | prevent (UNION) / limit | limit (tool reads DB read-only) | - | - | - | - | - | creates the timing leak (scrypt) | - |
+| L4 Data | Read-only least-privilege connection, AES-GCM PII, scrypt hashes | prevent (UNION) / limit | limit (tool reads DB read-only) | - | - | - | creates the timing leak (scrypt) | - | - | - |
 | L5 Monitoring | Hash-chained security log, alerts, campaign alert, anomaly events | detect | detect | detect | detect | detect | detect | detect | detect | - |
 
 ## 6. Test cases (Table 4)
 
-See `results/test_results.md` after running `python attacks.py`. TC1 to TC5 cover A1 to A4; TC6 (CSRF) and TC7 (brute force) are extra cases that exercise L1 and L2 on their own, TC8 is an SQL injection written to bypass the L1 blocklist, and TC9 signs in with a stolen doctor password to test the L3 second factor. TC10 to TC14 cover A7 to A11, and TC15 chains stored XSS, cookie theft, session replay and command injection to find the first step each build breaks.
+See `results/test_results.md` after running `python attacks.py`. TC1 to TC5 cover A1 to A4; TC6 (CSRF) and TC7 (brute force) are extra cases that exercise L1 and L2 on their own, TC8 is an SQL injection written to bypass the L1 blocklist, and TC9 signs in with a stolen doctor password to test the L3 second factor. TC10 covers A7 path traversal and TC13 covers A8 username enumeration; TC11, TC12 and TC14 are the probes P1 mass assignment, P2 open redirect and P3 clickjacking, and TC15 chains stored XSS, cookie theft, session replay and command injection to find the first step each build breaks.
 
 ## 7. Drawing it in Threat Dragon (v2)
 

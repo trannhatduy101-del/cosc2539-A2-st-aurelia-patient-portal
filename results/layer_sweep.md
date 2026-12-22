@@ -16,10 +16,10 @@ Every test case was run against the portal with each of the 32 possible sets of 
 | TC8 | A1 SQLi (WAF bypass) | 1 (single point of failure) | 2 | {L3} | 16/32 |
 | TC9 | A6 Stolen password | 1 (single point of failure) | 2 | {L3} | 16/32 |
 | TC10 | A7 Path traversal | 2 | 3 | {L1}, {L3} | 24/32 |
-| TC11 | A8 Mass assignment | 1 (single point of failure) | 2 | {L3} | 16/32 |
-| TC12 | A9 Open redirect | 1 (single point of failure) | 2 | {L3} | 16/32 |
-| TC13 | A10 Username enum. | 1 (single point of failure) | 2 | {L3} | 16/32 |
-| TC14 | A11 Clickjacking | 2 | 2 | {L1}, {L2} | 24/32 |
+| TC11 | P1 Mass assignment | 1 (single point of failure) | 2 | {L3} | 16/32 |
+| TC12 | P2 Open redirect | 1 (single point of failure) | 2 | {L3} | 16/32 |
+| TC13 | A8 Username enum. | 1 (single point of failure) | 2 | {L3} | 16/32 |
+| TC14 | P3 Clickjacking | 2 | 2 | {L1}, {L2} | 24/32 |
 | TC15 | Chain XSS>hijack>RCE | 3 | 4 | {L1}, {L2}, {L3} | 28/32 |
 
 Single points of failure (depth 1): TC5, TC6, TC7, TC8, TC9, TC11, TC12, TC13.

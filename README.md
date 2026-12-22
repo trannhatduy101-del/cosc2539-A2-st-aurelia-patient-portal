@@ -90,10 +90,15 @@ TC9 (stolen password): sign in as `dr_tran / tran123` on both servers. The vulne
 | A3 | Stored XSS | alice, then dr_tran | Alice's record, "Add a note" | `<script>alert('Stolen: ' + document.cookie)</script>` | Popup with the doctor's session cookie when Dr Tran opens /records/1 |
 | A4 | IDOR | alice | Address bar | `http://127.0.0.1:5001/records/2` | Alice sees Bob's diagnosis and Medicare number |
 | A7 | Path traversal | dr_tran | Export page, "Download" box | `../data/pii.key` | Downloads the AES key that protects Medicare numbers and diagnoses |
-| A8 | Mass assignment | alice | Profile form (browser dev tools: add an input `role` = `doctor`) | `role=doctor` | Alice becomes a doctor; Search and Export appear |
-| A9 | Open redirect | anyone | Address bar | `http://127.0.0.1:5001/login?next=https://evil.example/` | After a real login the browser goes to evil.example |
-| A10 | Username enumeration | anyone | Login form | `dr_patel` / `x`, then `dr_nobody` / `x` | "Wrong password." vs "No account with that username." |
-| A11 | Clickjacking | alice | `curl -I http://127.0.0.1:5001/records/1` | - | No X-Frame-Options / frame-ancestors header |
+| A8 | Username enumeration | anyone | Login form | `dr_patel` / `x`, then `dr_nobody` / `x` | "Wrong password." vs "No account with that username." |
+
+Three further probes are not demonstrated as attacks. Each one stresses a single layer and feeds the analyses in section 9 (test cases TC11, TC12, TC14):
+
+| # | Attack | Log in as | Where | Payload | Vulnerable result |
+|---|---|---|---|---|---|
+| P1 | Mass assignment | alice | Profile form (browser dev tools: add an input `role` = `doctor`) | `role=doctor` | Alice becomes a doctor; Search and Export appear |
+| P2 | Open redirect | anyone | Address bar | `http://127.0.0.1:5001/login?next=https://evil.example/` | After a real login the browser goes to evil.example |
+| P3 | Clickjacking | alice | `curl -I http://127.0.0.1:5001/records/1` | - | No X-Frame-Options / frame-ancestors header |
 
 `&` chains commands in both Windows `cmd` and Unix `sh`, so the A2 payload works on either OS.
 
@@ -125,10 +130,10 @@ Run on 22 Dec 2026 (Linux, Python 3.13). Latency varies between runs and machine
 | TC8 | A1 SQLi (WAF bypass) | `x' OR name LIKE '%` | EXPLOITED: listed another doctor's patients despite the WAF | BLOCKED: HTTP 400, no extra rows | L3 | L5 |
 | TC9 | A6 Stolen password | `dr_tran / tran123 (leaked), no phone` | EXPLOITED: signed in as Dr Tran with the password alone | BLOCKED: password accepted, but the one-time code was required and the guess failed | L3 | - |
 | TC10 | A7 Path traversal | `../data/pii.key` | EXPLOITED: downloaded data/pii.key (256-bit AES key for the encrypted Medicare numbers and diagnoses) | BLOCKED: HTTP 403, key file not returned | L1 | - |
-| TC11 | A8 Mass assignment | `POST /profile display_name=...&role=doctor` | EXPLOITED: patient alice set her own role to doctor; doctor-only pages (search, export) now open | BLOCKED: role unchanged, doctor pages still HTTP 403 | L3 | L5 |
-| TC12 | A9 Open redirect | `https://evil.example/portal-login` | EXPLOITED: after a real login the portal redirected to https://evil.example/portal-login | BLOCKED: redirected to /dashboard on the portal itself | L3 | L5 |
-| TC13 | A10 Username enum. | `dr_patel vs dr_nobody, wrong password` | EXPLOITED: different messages: 'No account with that username.' vs 'Wrong password.' | BLOCKED: same message and similar time (128 vs 101 ms) | L3 | L5 |
-| TC14 | A11 Clickjacking | `<iframe src=/records/1> on evil.example` | EXPLOITED: no X-Frame-Options or frame-ancestors: the record page can be framed under a fake button | BLOCKED: browser refuses to frame it (X-Frame-Options: DENY, CSP frame-ancestors 'none') | L1, L2 | - |
+| TC11 | P1 Mass assignment | `POST /profile display_name=...&role=doctor` | EXPLOITED: patient alice set her own role to doctor; doctor-only pages (search, export) now open | BLOCKED: role unchanged, doctor pages still HTTP 403 | L3 | L5 |
+| TC12 | P2 Open redirect | `https://evil.example/portal-login` | EXPLOITED: after a real login the portal redirected to https://evil.example/portal-login | BLOCKED: redirected to /dashboard on the portal itself | L3 | L5 |
+| TC13 | A8 Username enum. | `dr_patel vs dr_nobody, wrong password` | EXPLOITED: different messages: 'No account with that username.' vs 'Wrong password.' | BLOCKED: same message and similar time (128 vs 101 ms) | L3 | L5 |
+| TC14 | P3 Clickjacking | `<iframe src=/records/1> on evil.example` | EXPLOITED: no X-Frame-Options or frame-ancestors: the record page can be framed under a fake button | BLOCKED: browser refuses to frame it (X-Frame-Options: DENY, CSP frame-ancestors 'none') | L1, L2 | - |
 | TC15 | Chain XSS>hijack>RCE | `note script -> doctor cookie -> /export` | EXPLOITED: all 4 steps: patient note -> doctor cookie -> replayed session (MFA skipped) -> command ran on the server | BLOCKED: broken at step 1/4: note with script rejected (HTTP 400) | L3 | L5 |
 
 Median latency of a normal search request (40 requests): vulnerable 2.7 ms, secure 4.5 ms, overhead +1.8 ms.
@@ -149,10 +154,10 @@ Layer ablation (`python attacks.py --ablation`):
 | TC8 A1 SQLi (WAF bypass) | BLOCKED L3 | BLOCKED L3 | BLOCKED L3 | EXPLOIT (det L5) | BLOCKED L3 | BLOCKED (no log) | EXPLOIT (det L5) |
 | TC9 A6 Stolen password | BLOCKED L3 | BLOCKED L3 | BLOCKED L3 | EXPLOIT (det L5) | BLOCKED L3 | BLOCKED (no log) | EXPLOIT (det L5) |
 | TC10 A7 Path traversal | BLOCKED L1 | BLOCKED L3 | BLOCKED L1 | BLOCKED L1 | BLOCKED L1 | BLOCKED (no log) | EXPLOIT (det L5) |
-| TC11 A8 Mass assignment | BLOCKED L3 | BLOCKED L3 | BLOCKED L3 | EXPLOIT (det L5) | BLOCKED L3 | BLOCKED (no log) | EXPLOIT (det L5) |
-| TC12 A9 Open redirect | BLOCKED L3 | BLOCKED L3 | BLOCKED L3 | EXPLOIT (det L5) | BLOCKED L3 | BLOCKED (no log) | EXPLOIT (det L5) |
-| TC13 A10 Username enum. | BLOCKED L3 | BLOCKED L3 | BLOCKED L3 | EXPLOIT (det L5) | BLOCKED L3 | BLOCKED L3 | EXPLOIT (det L5) |
-| TC14 A11 Clickjacking | BLOCKED L1,L2 | BLOCKED L2 | BLOCKED L1 | BLOCKED L1,L2 | BLOCKED L1,L2 | BLOCKED L1,L2 | BLOCKED L2 |
+| TC11 P1 Mass assignment | BLOCKED L3 | BLOCKED L3 | BLOCKED L3 | EXPLOIT (det L5) | BLOCKED L3 | BLOCKED (no log) | EXPLOIT (det L5) |
+| TC12 P2 Open redirect | BLOCKED L3 | BLOCKED L3 | BLOCKED L3 | EXPLOIT (det L5) | BLOCKED L3 | BLOCKED (no log) | EXPLOIT (det L5) |
+| TC13 A8 Username enum. | BLOCKED L3 | BLOCKED L3 | BLOCKED L3 | EXPLOIT (det L5) | BLOCKED L3 | BLOCKED L3 | EXPLOIT (det L5) |
+| TC14 P3 Clickjacking | BLOCKED L1,L2 | BLOCKED L2 | BLOCKED L1 | BLOCKED L1,L2 | BLOCKED L1,L2 | BLOCKED L1,L2 | BLOCKED L2 |
 | TC15 Chain XSS>hijack>RCE | BLOCKED L3 | BLOCKED L3 | BLOCKED L3 | BLOCKED L2 | BLOCKED L3 | BLOCKED (no log) | BLOCKED L2 |
 
 BLOCKED Lx = stopped first by layer x; NEUTRAL = stored but rendered harmless; EXPLOIT (det L5) = attack worked but monitoring raised an alert; (no log) = blocked but L5 is off, so nothing records which layer stopped it.
@@ -166,7 +171,7 @@ Start both servers (`start_servers.bat`) and run `run_analysis.bat` once before 
 
 | Time | What to show |
 |---|---|
-| 0:00 to 1:20 | Slides: why healthcare, the eleven attacks (A1-A11) and the five layers |
+| 0:00 to 1:20 | Slides: why healthcare, the eight attacks (A1-A8), the three probes and the five layers |
 | 1:20 to 1:50 | A4 IDOR, before then after |
 | 1:50 to 2:50 | TC15 attack chain on 5001: script note, doctor's cookie, replayed session skips MFA, `P001 & whoami` on Export. On 5002 the note is refused at step 1 |
 | 2:50 to 3:20 | A7 path traversal: `../data/pii.key` in the Download box on 5001 shows the AES key; 403 on 5002 |
@@ -211,10 +216,10 @@ Generated at run time (safe to delete): `data/` (databases, demo AES key and log
 | TC8 A1 SQLi (WAF bypass) | EXPLOITED | EXPLOITED | EXPLOITED (detected L5) | BLOCKED | BLOCKED L3 |
 | TC9 A6 Stolen password | EXPLOITED | EXPLOITED | EXPLOITED (detected L5) | BLOCKED | BLOCKED L3 |
 | TC10 A7 Path traversal | EXPLOITED | BLOCKED | BLOCKED L1 | BLOCKED | BLOCKED L1 |
-| TC11 A8 Mass assignment | EXPLOITED | EXPLOITED | EXPLOITED (detected L5) | BLOCKED | BLOCKED L3 |
-| TC12 A9 Open redirect | EXPLOITED | EXPLOITED | EXPLOITED (detected L5) | BLOCKED | BLOCKED L3 |
-| TC13 A10 Username enum. | EXPLOITED | EXPLOITED | EXPLOITED (detected L5) | BLOCKED L3 | BLOCKED L3 |
-| TC14 A11 Clickjacking | EXPLOITED | BLOCKED L1 | BLOCKED L1 | EXPLOITED | BLOCKED L1, L2 |
+| TC11 P1 Mass assignment | EXPLOITED | EXPLOITED | EXPLOITED (detected L5) | BLOCKED | BLOCKED L3 |
+| TC12 P2 Open redirect | EXPLOITED | EXPLOITED | EXPLOITED (detected L5) | BLOCKED | BLOCKED L3 |
+| TC13 A8 Username enum. | EXPLOITED | EXPLOITED | EXPLOITED (detected L5) | BLOCKED L3 | BLOCKED L3 |
+| TC14 P3 Clickjacking | EXPLOITED | BLOCKED L1 | BLOCKED L1 | EXPLOITED | BLOCKED L1, L2 |
 | TC15 Chain XSS>hijack>RCE | EXPLOITED | BLOCKED L1 | BLOCKED L1 | BLOCKED | BLOCKED L3 |
 | **Stopped** | **0/15** | **7/15** | **7/15** | **12/15** | **15/15** |
 
