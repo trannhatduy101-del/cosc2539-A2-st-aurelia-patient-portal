@@ -11,10 +11,10 @@ Every test case was run against the portal with each of the 32 possible sets of 
 | TC3 | A2 OS command inj. | 2 | 3 | {L1}, {L3} | 24/32 |
 | TC4 | A3 Stored XSS | 2 | 3 | {L2}, {L3} | 24/32 |
 | TC5 | A4 IDOR | 1 (single point of failure) | 2 | {L3} | 16/32 |
-| TC6 | Extra: CSRF | 1 (single point of failure) | 1 | {L2} | 16/32 |
-| TC7 | Extra: brute force | 1 (single point of failure) | 2 | {L1} | 16/32 |
+| TC6 | A5 CSRF | 1 (single point of failure) | 1 | {L2} | 16/32 |
+| TC7 | A6 Brute force | 1 (single point of failure) | 2 | {L1} | 16/32 |
 | TC8 | A1 SQLi (WAF bypass) | 1 (single point of failure) | 2 | {L3} | 16/32 |
-| TC9 | Extra: stolen password | 1 (single point of failure) | 2 | {L3} | 16/32 |
+| TC9 | A6 Stolen password | 1 (single point of failure) | 2 | {L3} | 16/32 |
 | TC10 | A7 Path traversal | 2 | 3 | {L1}, {L3} | 24/32 |
 | TC11 | A8 Mass assignment | 1 (single point of failure) | 2 | {L3} | 16/32 |
 | TC12 | A9 Open redirect | 1 (single point of failure) | 2 | {L3} | 16/32 |
