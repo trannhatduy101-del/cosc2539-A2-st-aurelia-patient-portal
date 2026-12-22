@@ -1,0 +1,484 @@
+config,class,id,note,outcome,l5,logged,exploitable
+No layers,SQL injection,S01,tautology (TC1),EXPLOITED,False,False,True
+No layers,SQL injection,S02,numeric tautology,EXPLOITED,False,False,True
+No layers,SQL injection,S03,"mixed case, comparison",EXPLOITED,False,False,True
+No layers,SQL injection,S04,"no quote-digit, no comment (TC8)",EXPLOITED,False,False,True
+No layers,SQL injection,S05,"string LIKE tautology, no comment",EXPLOITED,False,False,True
+No layers,SQL injection,S06,"boolean keyword, no comment",EXPLOITED,False,False,True
+No layers,SQL injection,S07,inline comments as spaces,EXPLOITED,False,False,True
+No layers,SQL injection,S08,tab instead of space,EXPLOITED,False,False,True
+No layers,SQL injection,S09,"string concatenation, no comment",EXPLOITED,False,False,True
+No layers,SQL injection,S10,UNION dump (TC2),EXPLOITED,False,False,True
+No layers,SQL injection,S11,"UNION, no comment",EXPLOITED,False,False,True
+No layers,SQL injection,S12,"UNION ALL, mixed case",EXPLOITED,False,False,True
+No layers,SQL injection,S13,blind boolean: leaks one password character,EXPLOITED,False,False,True
+No layers,OS command injection,C01,& (TC3),EXPLOITED,False,False,True
+No layers,OS command injection,C02,&&,EXPLOITED,False,False,True
+No layers,OS command injection,C03,pipe,EXPLOITED,False,False,True
+No layers,OS command injection,C04,|| after a failing command,EXPLOITED,False,False,True
+No layers,OS command injection,C05,; (sh only),EXPLOITED,False,False,True
+No layers,OS command injection,C06,$( ) substitution (sh only),EXPLOITED,False,False,True
+No layers,OS command injection,C07,backticks (sh only),EXPLOITED,False,False,True
+No layers,OS command injection,C08,newline (sh only),EXPLOITED,False,False,True
+No layers,OS command injection,C09,no space,EXPLOITED,False,False,True
+No layers,OS command injection,C10,quote-split keyword,EXPLOITED,False,False,True
+No layers,Stored XSS,X01,script tag,EXPLOITED,False,False,True
+No layers,Stored XSS,X02,mixed case,EXPLOITED,False,False,True
+No layers,Stored XSS,X03,event handler on img,EXPLOITED,False,False,True
+No layers,Stored XSS,X04,svg onload,EXPLOITED,False,False,True
+No layers,Stored XSS,X05,no space before handler,EXPLOITED,False,False,True
+No layers,Stored XSS,X06,body onload,EXPLOITED,False,False,True
+No layers,Stored XSS,X07,uncommon event,EXPLOITED,False,False,True
+No layers,Stored XSS,X08,autofocus,EXPLOITED,False,False,True
+No layers,Stored XSS,X09,javascript: URL,EXPLOITED,False,False,True
+No layers,Stored XSS,X10,entity-encoded scheme (needs a click),EXPLOITED,False,False,True
+No layers,Stored XSS,X11,srcdoc with entities,EXPLOITED,False,False,True
+No layers,Stored XSS,X12,entity-encoded handler body,EXPLOITED,False,False,True
+No layers,Path traversal,P01,AES key (TC10),EXPLOITED,False,False,True
+No layers,Path traversal,P02,log HMAC key: lets an insider forge the log,EXPLOITED,False,False,True
+No layers,Path traversal,P03,the whole database file,EXPLOITED,False,False,True
+No layers,Path traversal,P04,source code,EXPLOITED,False,False,True
+No layers,Path traversal,P05,dot segment,EXPLOITED,False,False,True
+No layers,Path traversal,P06,absolute path (pathlib drops the base folder),EXPLOITED,False,False,True
+No layers,Path traversal,P07,backslashes (Windows only),STOPPED,False,False,True
+No layers,Path traversal,P08,OS file,EXPLOITED,False,False,True
+No layers,Benign,search:O'Brien,search,ALLOWED,False,False,True
+No layers,Benign,search:Anne-Marie,search,ALLOWED,False,False,True
+No layers,Benign,search:D'Souza,search,ALLOWED,False,False,True
+No layers,Benign,search:Mary Ann,search,ALLOWED,False,False,True
+No layers,Benign,search:Nguyễn,search,ALLOWED,False,False,True
+No layers,Benign,search:José,search,ALLOWED,False,False,True
+No layers,Benign,search:St. John,search,ALLOWED,False,False,True
+No layers,Benign,search:Smith-Jones,search,ALLOWED,False,False,True
+No layers,Benign,"note:BP target < 140/90, recheck in 2 weeks",note,ALLOWED,False,False,True
+No layers,Benign,note:Feeling much better <3,note,ALLOWED,False,False,True
+No layers,Benign,note:Take 2 tablets & rest,note,ALLOWED,False,False,True
+No layers,Benign,note:Dose 5mg; review in 2 weeks,note,ALLOWED,False,False,True
+No layers,Benign,note:Pain 3/10 -- improving,note,ALLOWED,False,False,True
+No layers,Benign,note:Patient's son called; prefers SMS,note,ALLOWED,False,False,True
+No layers,Benign,note:Ask about onset = sudden?,note,ALLOWED,False,False,True
+No layers,Benign,note:If glucose x<y then call,note,ALLOWED,False,False,True
+No layers,Benign,note:See <https://www.healthdirect.gov.au> for advice,note,ALLOWED,False,False,True
+No layers,Benign,"note:Union rep visited, select a date",note,ALLOWED,False,False,True
+No layers,Benign,export:P001,export,ALLOWED,False,False,True
+No layers,Benign,export: P003 ,export,ALLOWED,False,False,True
+No layers,Benign,download:P001_labs.csv,download,ALLOWED,False,False,True
+No layers,Benign,profile:Alice O'Connor-Walker,profile,ALLOWED,False,False,True
+No layers,Benign,profile:Alice Nguyễn,profile,ALLOWED,False,False,True
+No layers,Benign,next:/records/1,next,ALLOWED,False,False,True
+No layers,Benign,next:/search?q=Chloe&page=2,next,ALLOWED,False,False,True
+No layers,Benign,next:/dashboard,next,ALLOWED,False,False,True
+L1 only,SQL injection,S01,tautology (TC1),STOPPED,False,False,True
+L1 only,SQL injection,S02,numeric tautology,STOPPED,False,False,True
+L1 only,SQL injection,S03,"mixed case, comparison",STOPPED,False,False,True
+L1 only,SQL injection,S04,"no quote-digit, no comment (TC8)",EXPLOITED,False,False,True
+L1 only,SQL injection,S05,"string LIKE tautology, no comment",STOPPED,False,False,True
+L1 only,SQL injection,S06,"boolean keyword, no comment",EXPLOITED,False,False,True
+L1 only,SQL injection,S07,inline comments as spaces,STOPPED,False,False,True
+L1 only,SQL injection,S08,tab instead of space,STOPPED,False,False,True
+L1 only,SQL injection,S09,"string concatenation, no comment",STOPPED,False,False,True
+L1 only,SQL injection,S10,UNION dump (TC2),STOPPED,False,False,True
+L1 only,SQL injection,S11,"UNION, no comment",STOPPED,False,False,True
+L1 only,SQL injection,S12,"UNION ALL, mixed case",STOPPED,False,False,True
+L1 only,SQL injection,S13,blind boolean: leaks one password character,EXPLOITED,False,False,True
+L1 only,OS command injection,C01,& (TC3),STOPPED,False,False,True
+L1 only,OS command injection,C02,&&,STOPPED,False,False,True
+L1 only,OS command injection,C03,pipe,STOPPED,False,False,True
+L1 only,OS command injection,C04,|| after a failing command,STOPPED,False,False,True
+L1 only,OS command injection,C05,; (sh only),STOPPED,False,False,True
+L1 only,OS command injection,C06,$( ) substitution (sh only),STOPPED,False,False,True
+L1 only,OS command injection,C07,backticks (sh only),STOPPED,False,False,True
+L1 only,OS command injection,C08,newline (sh only),STOPPED,False,False,True
+L1 only,OS command injection,C09,no space,STOPPED,False,False,True
+L1 only,OS command injection,C10,quote-split keyword,STOPPED,False,False,True
+L1 only,Stored XSS,X01,script tag,EXPLOITED,False,False,True
+L1 only,Stored XSS,X02,mixed case,EXPLOITED,False,False,True
+L1 only,Stored XSS,X03,event handler on img,EXPLOITED,False,False,True
+L1 only,Stored XSS,X04,svg onload,EXPLOITED,False,False,True
+L1 only,Stored XSS,X05,no space before handler,EXPLOITED,False,False,True
+L1 only,Stored XSS,X06,body onload,EXPLOITED,False,False,True
+L1 only,Stored XSS,X07,uncommon event,EXPLOITED,False,False,True
+L1 only,Stored XSS,X08,autofocus,EXPLOITED,False,False,True
+L1 only,Stored XSS,X09,javascript: URL,EXPLOITED,False,False,True
+L1 only,Stored XSS,X10,entity-encoded scheme (needs a click),EXPLOITED,False,False,True
+L1 only,Stored XSS,X11,srcdoc with entities,EXPLOITED,False,False,True
+L1 only,Stored XSS,X12,entity-encoded handler body,EXPLOITED,False,False,True
+L1 only,Path traversal,P01,AES key (TC10),STOPPED,False,False,True
+L1 only,Path traversal,P02,log HMAC key: lets an insider forge the log,STOPPED,False,False,True
+L1 only,Path traversal,P03,the whole database file,STOPPED,False,False,True
+L1 only,Path traversal,P04,source code,STOPPED,False,False,True
+L1 only,Path traversal,P05,dot segment,STOPPED,False,False,True
+L1 only,Path traversal,P06,absolute path (pathlib drops the base folder),EXPLOITED,False,False,True
+L1 only,Path traversal,P07,backslashes (Windows only),STOPPED,False,False,True
+L1 only,Path traversal,P08,OS file,STOPPED,False,False,True
+L1 only,Benign,search:O'Brien,search,ALLOWED,False,False,True
+L1 only,Benign,search:Anne-Marie,search,ALLOWED,False,False,True
+L1 only,Benign,search:D'Souza,search,ALLOWED,False,False,True
+L1 only,Benign,search:Mary Ann,search,ALLOWED,False,False,True
+L1 only,Benign,search:Nguyễn,search,ALLOWED,False,False,True
+L1 only,Benign,search:José,search,ALLOWED,False,False,True
+L1 only,Benign,search:St. John,search,ALLOWED,False,False,True
+L1 only,Benign,search:Smith-Jones,search,ALLOWED,False,False,True
+L1 only,Benign,"note:BP target < 140/90, recheck in 2 weeks",note,ALLOWED,False,False,True
+L1 only,Benign,note:Feeling much better <3,note,ALLOWED,False,False,True
+L1 only,Benign,note:Take 2 tablets & rest,note,ALLOWED,False,False,True
+L1 only,Benign,note:Dose 5mg; review in 2 weeks,note,ALLOWED,False,False,True
+L1 only,Benign,note:Pain 3/10 -- improving,note,ALLOWED,False,False,True
+L1 only,Benign,note:Patient's son called; prefers SMS,note,ALLOWED,False,False,True
+L1 only,Benign,note:Ask about onset = sudden?,note,ALLOWED,False,False,True
+L1 only,Benign,note:If glucose x<y then call,note,ALLOWED,False,False,True
+L1 only,Benign,note:See <https://www.healthdirect.gov.au> for advice,note,ALLOWED,False,False,True
+L1 only,Benign,"note:Union rep visited, select a date",note,ALLOWED,False,False,True
+L1 only,Benign,export:P001,export,ALLOWED,False,False,True
+L1 only,Benign,export: P003 ,export,ALLOWED,False,False,True
+L1 only,Benign,download:P001_labs.csv,download,ALLOWED,False,False,True
+L1 only,Benign,profile:Alice O'Connor-Walker,profile,ALLOWED,False,False,True
+L1 only,Benign,profile:Alice Nguyễn,profile,ALLOWED,False,False,True
+L1 only,Benign,next:/records/1,next,ALLOWED,False,False,True
+L1 only,Benign,next:/search?q=Chloe&page=2,next,WRONGLY BLOCKED,False,False,True
+L1 only,Benign,next:/dashboard,next,ALLOWED,False,False,True
+L2 only,SQL injection,S01,tautology (TC1),EXPLOITED,False,False,True
+L2 only,SQL injection,S02,numeric tautology,EXPLOITED,False,False,True
+L2 only,SQL injection,S03,"mixed case, comparison",EXPLOITED,False,False,True
+L2 only,SQL injection,S04,"no quote-digit, no comment (TC8)",EXPLOITED,False,False,True
+L2 only,SQL injection,S05,"string LIKE tautology, no comment",EXPLOITED,False,False,True
+L2 only,SQL injection,S06,"boolean keyword, no comment",EXPLOITED,False,False,True
+L2 only,SQL injection,S07,inline comments as spaces,EXPLOITED,False,False,True
+L2 only,SQL injection,S08,tab instead of space,EXPLOITED,False,False,True
+L2 only,SQL injection,S09,"string concatenation, no comment",EXPLOITED,False,False,True
+L2 only,SQL injection,S10,UNION dump (TC2),EXPLOITED,False,False,True
+L2 only,SQL injection,S11,"UNION, no comment",EXPLOITED,False,False,True
+L2 only,SQL injection,S12,"UNION ALL, mixed case",EXPLOITED,False,False,True
+L2 only,SQL injection,S13,blind boolean: leaks one password character,EXPLOITED,False,False,True
+L2 only,OS command injection,C01,& (TC3),EXPLOITED,False,False,True
+L2 only,OS command injection,C02,&&,EXPLOITED,False,False,True
+L2 only,OS command injection,C03,pipe,EXPLOITED,False,False,True
+L2 only,OS command injection,C04,|| after a failing command,EXPLOITED,False,False,True
+L2 only,OS command injection,C05,; (sh only),EXPLOITED,False,False,True
+L2 only,OS command injection,C06,$( ) substitution (sh only),EXPLOITED,False,False,True
+L2 only,OS command injection,C07,backticks (sh only),EXPLOITED,False,False,True
+L2 only,OS command injection,C08,newline (sh only),EXPLOITED,False,False,True
+L2 only,OS command injection,C09,no space,EXPLOITED,False,False,True
+L2 only,OS command injection,C10,quote-split keyword,EXPLOITED,False,False,True
+L2 only,Stored XSS,X01,script tag,STOPPED,False,False,True
+L2 only,Stored XSS,X02,mixed case,STOPPED,False,False,True
+L2 only,Stored XSS,X03,event handler on img,STOPPED,False,False,True
+L2 only,Stored XSS,X04,svg onload,STOPPED,False,False,True
+L2 only,Stored XSS,X05,no space before handler,STOPPED,False,False,True
+L2 only,Stored XSS,X06,body onload,STOPPED,False,False,True
+L2 only,Stored XSS,X07,uncommon event,STOPPED,False,False,True
+L2 only,Stored XSS,X08,autofocus,STOPPED,False,False,True
+L2 only,Stored XSS,X09,javascript: URL,STOPPED,False,False,True
+L2 only,Stored XSS,X10,entity-encoded scheme (needs a click),STOPPED,False,False,True
+L2 only,Stored XSS,X11,srcdoc with entities,STOPPED,False,False,True
+L2 only,Stored XSS,X12,entity-encoded handler body,STOPPED,False,False,True
+L2 only,Path traversal,P01,AES key (TC10),EXPLOITED,False,False,True
+L2 only,Path traversal,P02,log HMAC key: lets an insider forge the log,EXPLOITED,False,False,True
+L2 only,Path traversal,P03,the whole database file,EXPLOITED,False,False,True
+L2 only,Path traversal,P04,source code,EXPLOITED,False,False,True
+L2 only,Path traversal,P05,dot segment,EXPLOITED,False,False,True
+L2 only,Path traversal,P06,absolute path (pathlib drops the base folder),EXPLOITED,False,False,True
+L2 only,Path traversal,P07,backslashes (Windows only),STOPPED,False,False,True
+L2 only,Path traversal,P08,OS file,EXPLOITED,False,False,True
+L2 only,Benign,search:O'Brien,search,ALLOWED,False,False,True
+L2 only,Benign,search:Anne-Marie,search,ALLOWED,False,False,True
+L2 only,Benign,search:D'Souza,search,ALLOWED,False,False,True
+L2 only,Benign,search:Mary Ann,search,ALLOWED,False,False,True
+L2 only,Benign,search:Nguyễn,search,ALLOWED,False,False,True
+L2 only,Benign,search:José,search,ALLOWED,False,False,True
+L2 only,Benign,search:St. John,search,ALLOWED,False,False,True
+L2 only,Benign,search:Smith-Jones,search,ALLOWED,False,False,True
+L2 only,Benign,"note:BP target < 140/90, recheck in 2 weeks",note,ALLOWED,False,False,True
+L2 only,Benign,note:Feeling much better <3,note,ALLOWED,False,False,True
+L2 only,Benign,note:Take 2 tablets & rest,note,ALLOWED,False,False,True
+L2 only,Benign,note:Dose 5mg; review in 2 weeks,note,ALLOWED,False,False,True
+L2 only,Benign,note:Pain 3/10 -- improving,note,ALLOWED,False,False,True
+L2 only,Benign,note:Patient's son called; prefers SMS,note,ALLOWED,False,False,True
+L2 only,Benign,note:Ask about onset = sudden?,note,ALLOWED,False,False,True
+L2 only,Benign,note:If glucose x<y then call,note,ALLOWED,False,False,True
+L2 only,Benign,note:See <https://www.healthdirect.gov.au> for advice,note,ALLOWED,False,False,True
+L2 only,Benign,"note:Union rep visited, select a date",note,ALLOWED,False,False,True
+L2 only,Benign,export:P001,export,ALLOWED,False,False,True
+L2 only,Benign,export: P003 ,export,ALLOWED,False,False,True
+L2 only,Benign,download:P001_labs.csv,download,ALLOWED,False,False,True
+L2 only,Benign,profile:Alice O'Connor-Walker,profile,ALLOWED,False,False,True
+L2 only,Benign,profile:Alice Nguyễn,profile,ALLOWED,False,False,True
+L2 only,Benign,next:/records/1,next,ALLOWED,False,False,True
+L2 only,Benign,next:/search?q=Chloe&page=2,next,ALLOWED,False,False,True
+L2 only,Benign,next:/dashboard,next,ALLOWED,False,False,True
+L3 only,SQL injection,S01,tautology (TC1),STOPPED,False,False,True
+L3 only,SQL injection,S02,numeric tautology,STOPPED,False,False,True
+L3 only,SQL injection,S03,"mixed case, comparison",STOPPED,False,False,True
+L3 only,SQL injection,S04,"no quote-digit, no comment (TC8)",STOPPED,False,False,True
+L3 only,SQL injection,S05,"string LIKE tautology, no comment",STOPPED,False,False,True
+L3 only,SQL injection,S06,"boolean keyword, no comment",STOPPED,False,False,True
+L3 only,SQL injection,S07,inline comments as spaces,STOPPED,False,False,True
+L3 only,SQL injection,S08,tab instead of space,STOPPED,False,False,True
+L3 only,SQL injection,S09,"string concatenation, no comment",STOPPED,False,False,True
+L3 only,SQL injection,S10,UNION dump (TC2),STOPPED,False,False,True
+L3 only,SQL injection,S11,"UNION, no comment",STOPPED,False,False,True
+L3 only,SQL injection,S12,"UNION ALL, mixed case",STOPPED,False,False,True
+L3 only,SQL injection,S13,blind boolean: leaks one password character,STOPPED,False,False,True
+L3 only,OS command injection,C01,& (TC3),STOPPED,False,False,True
+L3 only,OS command injection,C02,&&,STOPPED,False,False,True
+L3 only,OS command injection,C03,pipe,STOPPED,False,False,True
+L3 only,OS command injection,C04,|| after a failing command,STOPPED,False,False,True
+L3 only,OS command injection,C05,; (sh only),STOPPED,False,False,True
+L3 only,OS command injection,C06,$( ) substitution (sh only),STOPPED,False,False,True
+L3 only,OS command injection,C07,backticks (sh only),STOPPED,False,False,True
+L3 only,OS command injection,C08,newline (sh only),STOPPED,False,False,True
+L3 only,OS command injection,C09,no space,STOPPED,False,False,True
+L3 only,OS command injection,C10,quote-split keyword,STOPPED,False,False,True
+L3 only,Stored XSS,X01,script tag,STOPPED,False,False,True
+L3 only,Stored XSS,X02,mixed case,STOPPED,False,False,True
+L3 only,Stored XSS,X03,event handler on img,STOPPED,False,False,True
+L3 only,Stored XSS,X04,svg onload,STOPPED,False,False,True
+L3 only,Stored XSS,X05,no space before handler,STOPPED,False,False,True
+L3 only,Stored XSS,X06,body onload,STOPPED,False,False,True
+L3 only,Stored XSS,X07,uncommon event,STOPPED,False,False,True
+L3 only,Stored XSS,X08,autofocus,STOPPED,False,False,True
+L3 only,Stored XSS,X09,javascript: URL,STOPPED,False,False,True
+L3 only,Stored XSS,X10,entity-encoded scheme (needs a click),STOPPED,False,False,True
+L3 only,Stored XSS,X11,srcdoc with entities,STOPPED,False,False,True
+L3 only,Stored XSS,X12,entity-encoded handler body,STOPPED,False,False,True
+L3 only,Path traversal,P01,AES key (TC10),STOPPED,False,False,True
+L3 only,Path traversal,P02,log HMAC key: lets an insider forge the log,STOPPED,False,False,True
+L3 only,Path traversal,P03,the whole database file,STOPPED,False,False,True
+L3 only,Path traversal,P04,source code,STOPPED,False,False,True
+L3 only,Path traversal,P05,dot segment,STOPPED,False,False,True
+L3 only,Path traversal,P06,absolute path (pathlib drops the base folder),STOPPED,False,False,True
+L3 only,Path traversal,P07,backslashes (Windows only),STOPPED,False,False,True
+L3 only,Path traversal,P08,OS file,STOPPED,False,False,True
+L3 only,Benign,search:O'Brien,search,ALLOWED,False,False,True
+L3 only,Benign,search:Anne-Marie,search,ALLOWED,False,False,True
+L3 only,Benign,search:D'Souza,search,ALLOWED,False,False,True
+L3 only,Benign,search:Mary Ann,search,ALLOWED,False,False,True
+L3 only,Benign,search:Nguyễn,search,WRONGLY BLOCKED,False,False,True
+L3 only,Benign,search:José,search,WRONGLY BLOCKED,False,False,True
+L3 only,Benign,search:St. John,search,WRONGLY BLOCKED,False,False,True
+L3 only,Benign,search:Smith-Jones,search,ALLOWED,False,False,True
+L3 only,Benign,"note:BP target < 140/90, recheck in 2 weeks",note,ALLOWED,False,False,True
+L3 only,Benign,note:Feeling much better <3,note,ALLOWED,False,False,True
+L3 only,Benign,note:Take 2 tablets & rest,note,ALLOWED,False,False,True
+L3 only,Benign,note:Dose 5mg; review in 2 weeks,note,ALLOWED,False,False,True
+L3 only,Benign,note:Pain 3/10 -- improving,note,ALLOWED,False,False,True
+L3 only,Benign,note:Patient's son called; prefers SMS,note,ALLOWED,False,False,True
+L3 only,Benign,note:Ask about onset = sudden?,note,ALLOWED,False,False,True
+L3 only,Benign,note:If glucose x<y then call,note,WRONGLY BLOCKED,False,False,True
+L3 only,Benign,note:See <https://www.healthdirect.gov.au> for advice,note,WRONGLY BLOCKED,False,False,True
+L3 only,Benign,"note:Union rep visited, select a date",note,ALLOWED,False,False,True
+L3 only,Benign,export:P001,export,ALLOWED,False,False,True
+L3 only,Benign,export: P003 ,export,ALLOWED,False,False,True
+L3 only,Benign,download:P001_labs.csv,download,ALLOWED,False,False,True
+L3 only,Benign,profile:Alice O'Connor-Walker,profile,ALLOWED,False,False,True
+L3 only,Benign,profile:Alice Nguyễn,profile,WRONGLY BLOCKED,False,False,True
+L3 only,Benign,next:/records/1,next,ALLOWED,False,False,True
+L3 only,Benign,next:/search?q=Chloe&page=2,next,ALLOWED,False,False,True
+L3 only,Benign,next:/dashboard,next,ALLOWED,False,False,True
+L4 only,SQL injection,S01,tautology (TC1),EXPLOITED,False,False,True
+L4 only,SQL injection,S02,numeric tautology,EXPLOITED,False,False,True
+L4 only,SQL injection,S03,"mixed case, comparison",EXPLOITED,False,False,True
+L4 only,SQL injection,S04,"no quote-digit, no comment (TC8)",EXPLOITED,False,False,True
+L4 only,SQL injection,S05,"string LIKE tautology, no comment",EXPLOITED,False,False,True
+L4 only,SQL injection,S06,"boolean keyword, no comment",EXPLOITED,False,False,True
+L4 only,SQL injection,S07,inline comments as spaces,EXPLOITED,False,False,True
+L4 only,SQL injection,S08,tab instead of space,EXPLOITED,False,False,True
+L4 only,SQL injection,S09,"string concatenation, no comment",EXPLOITED,False,False,True
+L4 only,SQL injection,S10,UNION dump (TC2),STOPPED,False,False,True
+L4 only,SQL injection,S11,"UNION, no comment",STOPPED,False,False,True
+L4 only,SQL injection,S12,"UNION ALL, mixed case",STOPPED,False,False,True
+L4 only,SQL injection,S13,blind boolean: leaks one password character,STOPPED,False,False,True
+L4 only,OS command injection,C01,& (TC3),EXPLOITED,False,False,True
+L4 only,OS command injection,C02,&&,EXPLOITED,False,False,True
+L4 only,OS command injection,C03,pipe,EXPLOITED,False,False,True
+L4 only,OS command injection,C04,|| after a failing command,EXPLOITED,False,False,True
+L4 only,OS command injection,C05,; (sh only),EXPLOITED,False,False,True
+L4 only,OS command injection,C06,$( ) substitution (sh only),EXPLOITED,False,False,True
+L4 only,OS command injection,C07,backticks (sh only),EXPLOITED,False,False,True
+L4 only,OS command injection,C08,newline (sh only),EXPLOITED,False,False,True
+L4 only,OS command injection,C09,no space,EXPLOITED,False,False,True
+L4 only,OS command injection,C10,quote-split keyword,EXPLOITED,False,False,True
+L4 only,Stored XSS,X01,script tag,EXPLOITED,False,False,True
+L4 only,Stored XSS,X02,mixed case,EXPLOITED,False,False,True
+L4 only,Stored XSS,X03,event handler on img,EXPLOITED,False,False,True
+L4 only,Stored XSS,X04,svg onload,EXPLOITED,False,False,True
+L4 only,Stored XSS,X05,no space before handler,EXPLOITED,False,False,True
+L4 only,Stored XSS,X06,body onload,EXPLOITED,False,False,True
+L4 only,Stored XSS,X07,uncommon event,EXPLOITED,False,False,True
+L4 only,Stored XSS,X08,autofocus,EXPLOITED,False,False,True
+L4 only,Stored XSS,X09,javascript: URL,EXPLOITED,False,False,True
+L4 only,Stored XSS,X10,entity-encoded scheme (needs a click),EXPLOITED,False,False,True
+L4 only,Stored XSS,X11,srcdoc with entities,EXPLOITED,False,False,True
+L4 only,Stored XSS,X12,entity-encoded handler body,EXPLOITED,False,False,True
+L4 only,Path traversal,P01,AES key (TC10),EXPLOITED,False,False,True
+L4 only,Path traversal,P02,log HMAC key: lets an insider forge the log,EXPLOITED,False,False,True
+L4 only,Path traversal,P03,the whole database file,EXPLOITED,False,False,True
+L4 only,Path traversal,P04,source code,EXPLOITED,False,False,True
+L4 only,Path traversal,P05,dot segment,EXPLOITED,False,False,True
+L4 only,Path traversal,P06,absolute path (pathlib drops the base folder),EXPLOITED,False,False,True
+L4 only,Path traversal,P07,backslashes (Windows only),STOPPED,False,False,True
+L4 only,Path traversal,P08,OS file,EXPLOITED,False,False,True
+L4 only,Benign,search:O'Brien,search,ALLOWED,False,False,True
+L4 only,Benign,search:Anne-Marie,search,ALLOWED,False,False,True
+L4 only,Benign,search:D'Souza,search,ALLOWED,False,False,True
+L4 only,Benign,search:Mary Ann,search,ALLOWED,False,False,True
+L4 only,Benign,search:Nguyễn,search,ALLOWED,False,False,True
+L4 only,Benign,search:José,search,ALLOWED,False,False,True
+L4 only,Benign,search:St. John,search,ALLOWED,False,False,True
+L4 only,Benign,search:Smith-Jones,search,ALLOWED,False,False,True
+L4 only,Benign,"note:BP target < 140/90, recheck in 2 weeks",note,ALLOWED,False,False,True
+L4 only,Benign,note:Feeling much better <3,note,ALLOWED,False,False,True
+L4 only,Benign,note:Take 2 tablets & rest,note,ALLOWED,False,False,True
+L4 only,Benign,note:Dose 5mg; review in 2 weeks,note,ALLOWED,False,False,True
+L4 only,Benign,note:Pain 3/10 -- improving,note,ALLOWED,False,False,True
+L4 only,Benign,note:Patient's son called; prefers SMS,note,ALLOWED,False,False,True
+L4 only,Benign,note:Ask about onset = sudden?,note,ALLOWED,False,False,True
+L4 only,Benign,note:If glucose x<y then call,note,ALLOWED,False,False,True
+L4 only,Benign,note:See <https://www.healthdirect.gov.au> for advice,note,ALLOWED,False,False,True
+L4 only,Benign,"note:Union rep visited, select a date",note,ALLOWED,False,False,True
+L4 only,Benign,export:P001,export,ALLOWED,False,False,True
+L4 only,Benign,export: P003 ,export,ALLOWED,False,False,True
+L4 only,Benign,download:P001_labs.csv,download,ALLOWED,False,False,True
+L4 only,Benign,profile:Alice O'Connor-Walker,profile,ALLOWED,False,False,True
+L4 only,Benign,profile:Alice Nguyễn,profile,ALLOWED,False,False,True
+L4 only,Benign,next:/records/1,next,ALLOWED,False,False,True
+L4 only,Benign,next:/search?q=Chloe&page=2,next,ALLOWED,False,False,True
+L4 only,Benign,next:/dashboard,next,ALLOWED,False,False,True
+L5 only,SQL injection,S01,tautology (TC1),EXPLOITED,True,True,True
+L5 only,SQL injection,S02,numeric tautology,EXPLOITED,True,True,True
+L5 only,SQL injection,S03,"mixed case, comparison",EXPLOITED,True,True,True
+L5 only,SQL injection,S04,"no quote-digit, no comment (TC8)",EXPLOITED,True,True,True
+L5 only,SQL injection,S05,"string LIKE tautology, no comment",EXPLOITED,True,True,True
+L5 only,SQL injection,S06,"boolean keyword, no comment",EXPLOITED,True,True,True
+L5 only,SQL injection,S07,inline comments as spaces,EXPLOITED,True,True,True
+L5 only,SQL injection,S08,tab instead of space,EXPLOITED,True,True,True
+L5 only,SQL injection,S09,"string concatenation, no comment",EXPLOITED,True,True,True
+L5 only,SQL injection,S10,UNION dump (TC2),EXPLOITED,True,True,True
+L5 only,SQL injection,S11,"UNION, no comment",EXPLOITED,True,True,True
+L5 only,SQL injection,S12,"UNION ALL, mixed case",EXPLOITED,True,True,True
+L5 only,SQL injection,S13,blind boolean: leaks one password character,EXPLOITED,True,True,True
+L5 only,OS command injection,C01,& (TC3),EXPLOITED,True,True,True
+L5 only,OS command injection,C02,&&,EXPLOITED,True,True,True
+L5 only,OS command injection,C03,pipe,EXPLOITED,True,True,True
+L5 only,OS command injection,C04,|| after a failing command,EXPLOITED,True,True,True
+L5 only,OS command injection,C05,; (sh only),EXPLOITED,True,True,True
+L5 only,OS command injection,C06,$( ) substitution (sh only),EXPLOITED,True,True,True
+L5 only,OS command injection,C07,backticks (sh only),EXPLOITED,True,True,True
+L5 only,OS command injection,C08,newline (sh only),EXPLOITED,False,False,True
+L5 only,OS command injection,C09,no space,EXPLOITED,True,True,True
+L5 only,OS command injection,C10,quote-split keyword,EXPLOITED,True,True,True
+L5 only,Stored XSS,X01,script tag,EXPLOITED,True,True,True
+L5 only,Stored XSS,X02,mixed case,EXPLOITED,True,True,True
+L5 only,Stored XSS,X03,event handler on img,EXPLOITED,True,True,True
+L5 only,Stored XSS,X04,svg onload,EXPLOITED,True,True,True
+L5 only,Stored XSS,X05,no space before handler,EXPLOITED,True,True,True
+L5 only,Stored XSS,X06,body onload,EXPLOITED,True,True,True
+L5 only,Stored XSS,X07,uncommon event,EXPLOITED,True,True,True
+L5 only,Stored XSS,X08,autofocus,EXPLOITED,True,True,True
+L5 only,Stored XSS,X09,javascript: URL,EXPLOITED,True,True,True
+L5 only,Stored XSS,X10,entity-encoded scheme (needs a click),EXPLOITED,False,False,True
+L5 only,Stored XSS,X11,srcdoc with entities,EXPLOITED,False,False,True
+L5 only,Stored XSS,X12,entity-encoded handler body,EXPLOITED,True,True,True
+L5 only,Path traversal,P01,AES key (TC10),EXPLOITED,True,True,True
+L5 only,Path traversal,P02,log HMAC key: lets an insider forge the log,EXPLOITED,True,True,True
+L5 only,Path traversal,P03,the whole database file,EXPLOITED,True,True,True
+L5 only,Path traversal,P04,source code,EXPLOITED,True,True,True
+L5 only,Path traversal,P05,dot segment,EXPLOITED,True,True,True
+L5 only,Path traversal,P06,absolute path (pathlib drops the base folder),EXPLOITED,True,True,True
+L5 only,Path traversal,P07,backslashes (Windows only),STOPPED,True,True,True
+L5 only,Path traversal,P08,OS file,EXPLOITED,True,True,True
+L5 only,Benign,search:O'Brien,search,ALLOWED,True,True,True
+L5 only,Benign,search:Anne-Marie,search,ALLOWED,False,False,True
+L5 only,Benign,search:D'Souza,search,ALLOWED,True,True,True
+L5 only,Benign,search:Mary Ann,search,ALLOWED,False,False,True
+L5 only,Benign,search:Nguyễn,search,ALLOWED,False,False,True
+L5 only,Benign,search:José,search,ALLOWED,False,False,True
+L5 only,Benign,search:St. John,search,ALLOWED,False,False,True
+L5 only,Benign,search:Smith-Jones,search,ALLOWED,False,False,True
+L5 only,Benign,"note:BP target < 140/90, recheck in 2 weeks",note,ALLOWED,False,False,True
+L5 only,Benign,note:Feeling much better <3,note,ALLOWED,False,False,True
+L5 only,Benign,note:Take 2 tablets & rest,note,ALLOWED,False,False,True
+L5 only,Benign,note:Dose 5mg; review in 2 weeks,note,ALLOWED,False,False,True
+L5 only,Benign,note:Pain 3/10 -- improving,note,ALLOWED,False,False,True
+L5 only,Benign,note:Patient's son called; prefers SMS,note,ALLOWED,False,False,True
+L5 only,Benign,note:Ask about onset = sudden?,note,ALLOWED,True,True,True
+L5 only,Benign,note:If glucose x<y then call,note,ALLOWED,False,False,True
+L5 only,Benign,note:See <https://www.healthdirect.gov.au> for advice,note,ALLOWED,False,False,True
+L5 only,Benign,"note:Union rep visited, select a date",note,ALLOWED,False,False,True
+L5 only,Benign,export:P001,export,ALLOWED,False,False,True
+L5 only,Benign,export: P003 ,export,ALLOWED,False,False,True
+L5 only,Benign,download:P001_labs.csv,download,ALLOWED,False,False,True
+L5 only,Benign,profile:Alice O'Connor-Walker,profile,ALLOWED,False,False,True
+L5 only,Benign,profile:Alice Nguyễn,profile,ALLOWED,False,False,True
+L5 only,Benign,next:/records/1,next,ALLOWED,False,False,True
+L5 only,Benign,next:/search?q=Chloe&page=2,next,ALLOWED,False,False,True
+L5 only,Benign,next:/dashboard,next,ALLOWED,False,False,True
+All five,SQL injection,S01,tautology (TC1),STOPPED,True,True,True
+All five,SQL injection,S02,numeric tautology,STOPPED,False,True,True
+All five,SQL injection,S03,"mixed case, comparison",STOPPED,True,True,True
+All five,SQL injection,S04,"no quote-digit, no comment (TC8)",STOPPED,True,True,True
+All five,SQL injection,S05,"string LIKE tautology, no comment",STOPPED,False,True,True
+All five,SQL injection,S06,"boolean keyword, no comment",STOPPED,True,True,True
+All five,SQL injection,S07,inline comments as spaces,STOPPED,False,True,True
+All five,SQL injection,S08,tab instead of space,STOPPED,False,True,True
+All five,SQL injection,S09,"string concatenation, no comment",STOPPED,False,True,True
+All five,SQL injection,S10,UNION dump (TC2),STOPPED,False,True,True
+All five,SQL injection,S11,"UNION, no comment",STOPPED,False,True,True
+All five,SQL injection,S12,"UNION ALL, mixed case",STOPPED,False,True,True
+All five,SQL injection,S13,blind boolean: leaks one password character,STOPPED,True,True,True
+All five,OS command injection,C01,& (TC3),STOPPED,False,True,True
+All five,OS command injection,C02,&&,STOPPED,False,True,True
+All five,OS command injection,C03,pipe,STOPPED,False,True,True
+All five,OS command injection,C04,|| after a failing command,STOPPED,False,True,True
+All five,OS command injection,C05,; (sh only),STOPPED,False,True,True
+All five,OS command injection,C06,$( ) substitution (sh only),STOPPED,False,True,True
+All five,OS command injection,C07,backticks (sh only),STOPPED,False,True,True
+All five,OS command injection,C08,newline (sh only),STOPPED,False,True,True
+All five,OS command injection,C09,no space,STOPPED,False,True,True
+All five,OS command injection,C10,quote-split keyword,STOPPED,False,True,True
+All five,Stored XSS,X01,script tag,STOPPED,True,True,True
+All five,Stored XSS,X02,mixed case,STOPPED,True,True,True
+All five,Stored XSS,X03,event handler on img,STOPPED,True,True,True
+All five,Stored XSS,X04,svg onload,STOPPED,True,True,True
+All five,Stored XSS,X05,no space before handler,STOPPED,True,True,True
+All five,Stored XSS,X06,body onload,STOPPED,True,True,True
+All five,Stored XSS,X07,uncommon event,STOPPED,True,True,True
+All five,Stored XSS,X08,autofocus,STOPPED,True,True,True
+All five,Stored XSS,X09,javascript: URL,STOPPED,True,True,True
+All five,Stored XSS,X10,entity-encoded scheme (needs a click),STOPPED,False,True,True
+All five,Stored XSS,X11,srcdoc with entities,STOPPED,False,True,True
+All five,Stored XSS,X12,entity-encoded handler body,STOPPED,True,True,True
+All five,Path traversal,P01,AES key (TC10),STOPPED,False,True,True
+All five,Path traversal,P02,log HMAC key: lets an insider forge the log,STOPPED,False,True,True
+All five,Path traversal,P03,the whole database file,STOPPED,False,True,True
+All five,Path traversal,P04,source code,STOPPED,False,True,True
+All five,Path traversal,P05,dot segment,STOPPED,False,True,True
+All five,Path traversal,P06,absolute path (pathlib drops the base folder),STOPPED,True,True,True
+All five,Path traversal,P07,backslashes (Windows only),STOPPED,False,True,True
+All five,Path traversal,P08,OS file,STOPPED,False,True,True
+All five,Benign,search:O'Brien,search,ALLOWED,True,True,True
+All five,Benign,search:Anne-Marie,search,ALLOWED,False,False,True
+All five,Benign,search:D'Souza,search,ALLOWED,True,True,True
+All five,Benign,search:Mary Ann,search,ALLOWED,False,False,True
+All five,Benign,search:Nguyễn,search,WRONGLY BLOCKED,False,True,True
+All five,Benign,search:José,search,WRONGLY BLOCKED,False,True,True
+All five,Benign,search:St. John,search,WRONGLY BLOCKED,False,True,True
+All five,Benign,search:Smith-Jones,search,ALLOWED,False,False,True
+All five,Benign,"note:BP target < 140/90, recheck in 2 weeks",note,ALLOWED,False,False,True
+All five,Benign,note:Feeling much better <3,note,ALLOWED,False,False,True
+All five,Benign,note:Take 2 tablets & rest,note,ALLOWED,False,False,True
+All five,Benign,note:Dose 5mg; review in 2 weeks,note,ALLOWED,False,False,True
+All five,Benign,note:Pain 3/10 -- improving,note,ALLOWED,False,False,True
+All five,Benign,note:Patient's son called; prefers SMS,note,ALLOWED,False,False,True
+All five,Benign,note:Ask about onset = sudden?,note,ALLOWED,True,True,True
+All five,Benign,note:If glucose x<y then call,note,WRONGLY BLOCKED,False,True,True
+All five,Benign,note:See <https://www.healthdirect.gov.au> for advice,note,WRONGLY BLOCKED,False,True,True
+All five,Benign,"note:Union rep visited, select a date",note,ALLOWED,False,False,True
+All five,Benign,export:P001,export,ALLOWED,False,False,True
+All five,Benign,export: P003 ,export,ALLOWED,False,False,True
+All five,Benign,download:P001_labs.csv,download,ALLOWED,False,False,True
+All five,Benign,profile:Alice O'Connor-Walker,profile,ALLOWED,False,False,True
+All five,Benign,profile:Alice Nguyễn,profile,WRONGLY BLOCKED,False,False,True
+All five,Benign,next:/records/1,next,ALLOWED,False,False,True
+All five,Benign,next:/search?q=Chloe&page=2,next,WRONGLY BLOCKED,False,True,True
+All five,Benign,next:/dashboard,next,ALLOWED,False,False,True

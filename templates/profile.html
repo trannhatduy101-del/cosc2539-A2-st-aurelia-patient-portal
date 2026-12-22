@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My profile</h1>
+{% if saved %}<p class="ok">Profile saved.</p>{% endif %}
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Display name <input name="display_name" value="{{ g.user.display_name }}"></label>
+  <button>Save</button>
+</form>
+<p class="hint">Signed in as {{ g.user.username }} ({{ g.user.role }}).</p>
+{% endblock %}

@@ -40,6 +40,36 @@
    "blocked_by": [],
    "detected_by": []
   },
+  "TC10": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC11": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC12": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC13": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC14": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC15": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
   "TC7": {
    "outcome": "EXPLOITED",
    "blocked_by": [],
@@ -85,6 +115,40 @@
   "TC9": {
    "outcome": "EXPLOITED",
    "blocked_by": [],
+   "detected_by": []
+  },
+  "TC10": {
+   "outcome": "BLOCKED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC11": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC12": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC13": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC14": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L1"
+   ],
+   "detected_by": []
+  },
+  "TC15": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L1"
+   ],
    "detected_by": []
   },
   "TC7": {
@@ -154,6 +218,54 @@
     "L5"
    ]
   },
+  "TC10": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L1"
+   ],
+   "detected_by": [
+    "L5"
+   ]
+  },
+  "TC11": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": [
+    "L5"
+   ]
+  },
+  "TC12": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": [
+    "L5"
+   ]
+  },
+  "TC13": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": [
+    "L5"
+   ]
+  },
+  "TC14": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L1"
+   ],
+   "detected_by": [
+    "L5"
+   ]
+  },
+  "TC15": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L1"
+   ],
+   "detected_by": [
+    "L5"
+   ]
+  },
   "TC7": {
    "outcome": "BLOCKED",
    "blocked_by": [
@@ -201,6 +313,38 @@
    "detected_by": []
   },
   "TC9": {
+   "outcome": "BLOCKED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC10": {
+   "outcome": "BLOCKED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC11": {
+   "outcome": "BLOCKED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC12": {
+   "outcome": "BLOCKED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC13": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L3"
+   ],
+   "detected_by": []
+  },
+  "TC14": {
+   "outcome": "EXPLOITED",
+   "blocked_by": [],
+   "detected_by": []
+  },
+  "TC15": {
    "outcome": "BLOCKED",
    "blocked_by": [],
    "detected_by": []
@@ -273,6 +417,57 @@
     "L3"
    ],
    "detected_by": []
+  },
+  "TC10": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L1"
+   ],
+   "detected_by": []
+  },
+  "TC11": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L3"
+   ],
+   "detected_by": [
+    "L5"
+   ]
+  },
+  "TC12": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L3"
+   ],
+   "detected_by": [
+    "L5"
+   ]
+  },
+  "TC13": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L3"
+   ],
+   "detected_by": [
+    "L5"
+   ]
+  },
+  "TC14": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L1",
+    "L2"
+   ],
+   "detected_by": []
+  },
+  "TC15": {
+   "outcome": "BLOCKED",
+   "blocked_by": [
+    "L3"
+   ],
+   "detected_by": [
+    "L5"
+   ]
   },
   "TC7": {
    "outcome": "BLOCKED",
