@@ -235,4 +235,18 @@ Headline results from the run on 22 Dec 2026:
 - **Shapley share of attacks stopped:** L3 58%, L1 24%, L2 16%, L4 2%, L5 0%. Counting detection as well, L5 rises to 37%.
 - **Variants:** the L1 blocklist stops 62% of the 42 live variants (0% of XSS, because it skips free-text fields); L3 alone stops 100%; L5 alone detects 39 of 42.
 - **False positives:** L3 wrongly rejects 6 of 26 legitimate inputs (Nguyễn, José, St. John, "x<y", a link in angle brackets); the WAF blocks a normal `next=/search?q=Chloe&page=2`; L5 raises 3 false alarms (O'Brien, D'Souza, "onset =").
-- **Timing:** before the fix a real username takes ~97 ms and a fake one ~4 ms (attacker accuracy 100%); after the dummy-hash fix the gap is within noise (accuracy about 50%, a coin toss).
+- **Timing:** before the fix a real username takes 86-102 ms and a fake one 3-4 ms (attacker accuracy 100%); after the dummy-hash fix the gap is within noise (accuracy 45-57%, a coin toss).
+
+### Repeatability (re-run from a clean clone, 22 Dec 2026, same Linux VM)
+
+| What | Runs | Result | Varies? |
+|---|---|---|---|
+| `attacks.py` outcomes | 4 | 15/15 exploited, 15/15 stopped, same blocking layer each time | no |
+| Search latency overhead | 4 | +1.7 to +2.1 ms (vulnerable 2.6-2.8 ms, secure 4.4-4.9 ms) | yes, timing noise |
+| `attacks.py --ablation`, `baseline/run_baselines.py` | 2 | identical tables | no |
+| `analysis/layer_sweep.py` (32 x 15 outcomes) | 3 | identical CSV, so identical depth and Shapley values | no |
+| `analysis/variants.py` | 3 | identical tables | no |
+| `analysis/timing.py`, before fix | 7 | real 86-102 ms, fake 3-4 ms, Cohen's d 10.7-19.5, attacker accuracy 100% every run | size of the gap varies, conclusion does not |
+| `analysis/timing.py`, after fix | 7 | difference -4 to +3 ms, Mann-Whitney p 0.14-0.95, attacker accuracy 45-57% | yes, around chance |
+
+Caveats: the Mann-Whitney p of 1.4e-14 before the fix is the smallest value the normal approximation gives when the two groups do not overlap at all (n = 40 each), so report it as p < 10^-13. Timing and latency depend on the machine; on Windows, four variants marked "sh only" do not run and are left out of the denominators automatically, so the variant percentages can differ slightly there.
