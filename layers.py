@@ -184,6 +184,7 @@ WAF_RULES = {
     "SQLI_PATTERN": re.compile(r"(?i)('\s*(or|and)\s+['\d])|(\bunion\b[\s\S]*\bselect\b)|(--)|(/\*)"
                                r"|(;\s*(drop|delete|update|insert)\b)"),
     "SHELL_METACHAR": re.compile(r"[;&|`<>\n\r]|\$\("),
+    "PATH_TRAVERSAL": re.compile(r"\.\.[/\\]"),
 }
 WAF_SKIP_FIELDS = {"body", "password", "csrf_token"}  # free text is handled by L2/L3
 

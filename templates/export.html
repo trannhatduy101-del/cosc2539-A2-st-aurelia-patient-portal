@@ -7,4 +7,8 @@
   <button>Export</button>
 </form>
 {% if output is not none %}<h2>Export tool output</h2><pre>{{ output }}</pre>{% endif %}
+<form method="get" action="{{ url_for('download_export') }}" class="card inline">
+  <input name="file" placeholder="File name, e.g. P001_labs.csv">
+  <button>Download</button>
+</form>
 {% endblock %}

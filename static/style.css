@@ -12,3 +12,4 @@ table { border-collapse: collapse; width: 100%; background: #fff; } th, td { bor
 .note { background: #fff; border-left: 4px solid #1565c0; padding: 8px 12px; margin: 8px 0; } .meta { color: #5b6773; font-size: 12px; }
 .error { color: #b71c1c; } .hint { color: #5b6773; font-size: 13px; } pre { background: #1d2530; color: #e0e6ec; padding: 12px; white-space: pre-wrap; }
 small { color: #5b6773; }
+.ok { color: #1b5e20; }

@@ -20,6 +20,7 @@
         {% else %}
           <a href="{{ url_for('record', pid=g.user.patient_id) }}">My record</a>
         {% endif %}
+        <a href="{{ url_for('profile') }}">Profile</a>
         <span class="who">{{ g.user.display_name }} ({{ g.user.role }})</span>
         <a href="{{ url_for('logout') }}">Log out</a>
       </nav>
